@@ -181,3 +181,5 @@ main { flex: 1; }
 @media (max-width: 640px) {
     .trust-list { grid-template-columns: 1fr; gap: 14px; }
 }
+
+.package em { display: block; margin-top: 6px; font-style: normal; font-size: 13px; color: var(--accent); }
