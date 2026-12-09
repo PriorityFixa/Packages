@@ -13,7 +13,7 @@
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 
     <link rel="stylesheet" href="css/style.css">
 
@@ -28,12 +28,13 @@
             <span id="business-name">Amani Wanjiru</span>
         </a>
         <nav class="main-nav">
+            <a href="../index.html">&larr; All options</a>
             <a href="#about">About</a>
+            <a href="#register">Register</a>
             <a href="#gallery">Gallery</a>
             <a href="#contact">Contact</a>
-            <a id="nav-whatsapp" href="https://wa.me/254721478629" class="btn add-to-cart" style="padding:0.5rem 1rem;">WhatsApp</a>
+            <a id="nav-whatsapp" href="https://wa.me/254721478629" class="btn add-to-cart">WhatsApp</a>
         </nav>
-
     </header>
 
     <main id="top">
@@ -46,7 +47,8 @@
                     on communication, trust, and leading through change.
                 </p>
                 <div class="hero-actions">
-                    <a id="hero-whatsapp" href="https://wa.me/254721478629" class="btn add-to-cart">Chat on WhatsApp</a>
+                    <a href="#register" class="btn add-to-cart">Register now</a>
+                    <a id="hero-whatsapp" href="https://wa.me/254721478629" class="btn btn-secondary">Chat on WhatsApp</a>
                     <a href="tel:+254712345678" class="btn btn-secondary">Call now</a>
                 </div>
             </div>
@@ -70,48 +72,74 @@
                 <a href="https://youtube.com/">YouTube</a>
             </div>
         </section>
-<section class="onepage-section ai-section" id="ai-assistant">
-    <h2>Ask Amani's AI Assistant</h2>
 
-    <p>
-        Have a question about Amani's speaking, coaching or workshops?
-        Ask below.
-    </p>
+        <section class="onepage-section onepage-section-alt" id="register">
+            <h2>Register for a workshop</h2>
+            <p>Fill in your details and pay by M-Pesa. You get a confirmation as soon as payment goes through.</p>
 
-    <div class="ai-chat">
+            <!-- EDIT: replace the event name and fee with the speaker's real details. -->
+            <form id="register-form" class="checkout-form-container">
 
-        <div id="ai-messages" class="ai-messages">
-            <div class="ai-message ai-bot">
-                Hi! I'm Amani's AI Assistant. How can I help you today?
+                <div class="form-group full reg-summary">
+                    <span>Leadership workshop</span>
+                    <strong>KES 2,500</strong>
+                </div>
+
+                <div class="form-group">
+                    <label for="reg-name">Full name</label>
+                    <input type="text" id="reg-name" autocomplete="name" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="reg-phone">M-Pesa phone number</label>
+                    <input type="tel" id="reg-phone" placeholder="07XXXXXXXX" autocomplete="tel" required>
+                </div>
+
+                <div class="form-group full">
+                    <label for="reg-email">Email address</label>
+                    <input type="email" id="reg-email" placeholder="you@example.com" autocomplete="email">
+                </div>
+
+                <div class="form-footer full">
+                    <button type="submit" id="reg-submit" class="btn add-to-cart">Pay KES 2,500 with M-Pesa</button>
+                </div>
+
+                <div id="reg-status" class="pay-status full" role="status" aria-live="polite" hidden></div>
+
+                <!-- Demo only: lets visitors see each outcome. Remove when the real payment is connected. -->
+                <div class="demo-box full">
+                    <span class="demo-badge">Demo</span>
+                    <p>No money moves on this page. Choose what happens when you press pay:</p>
+                    <select id="demo-outcome" aria-label="Demo outcome">
+                        <option value="paid">Payment succeeds</option>
+                        <option value="cancelled">Customer cancels the prompt</option>
+                        <option value="timeout">Prompt times out</option>
+                    </select>
+                </div>
+
+            </form>
+        </section>
+
+        <section class="onepage-section" id="how-payments-work">
+            <h2>How payments work</h2>
+
+            <!-- EDIT: make sure each point matches how you actually set things up. -->
+            <div class="trust-list">
+                <div>
+                    <h3>Money goes to the speaker</h3>
+                    <p>Payments go straight to the speaker's own M-Pesa Paybill, Till or Paystack account. PriorityFixa never holds the money.</p>
+                </div>
+                <div>
+                    <h3>Problems are handled</h3>
+                    <p>If someone cancels the prompt, it times out, or they pay twice, the registration list still shows the right status.</p>
+                </div>
+                <div>
+                    <h3>What we need to start</h3>
+                    <p>A Paybill, Till or Paystack account, the event name and the fee. We explain each step and how long it takes.</p>
+                </div>
             </div>
-        </div>
+        </section>
 
-        <form id="ai-chat-form" class="ai-form">
-
-            <input
-                type="text"
-                id="ai-question"
-                placeholder="Ask a question..."
-                autocomplete="off"
-                required
-            >
-
-            <button type="submit" class="btn add-to-cart">
-                Ask AI
-            </button>
-
-        </form>
-
-        <a
-            href="https://wa.me/254721478629"
-            target="_blank"
-            class="btn btn-secondary"
-        >
-            Prefer WhatsApp? Chat with Amani
-        </a>
-
-    </div>
-</section>
         <section class="onepage-section onepage-section-alt" id="gallery">
             <h2>Gallery</h2>
             <div class="gallery-grid">
@@ -141,39 +169,81 @@
             ></iframe>
         </section>
 
-        <section class="onepage-section onepage-section-alt" id="contact">
+        <!-- AI assistant sits just before the enquiry form: visitors with
+             questions get answers first, then can send an enquiry. -->
+        <section class="onepage-section onepage-section-alt ai-section" id="ai-assistant">
+            <h2>Ask Amani's AI Assistant</h2>
+            <p>
+                Have a question about Amani's speaking, coaching or workshops?
+                Ask below.
+            </p>
+
+            <div class="ai-chat">
+
+                <div id="ai-messages" class="ai-messages">
+                    <div class="ai-message ai-bot">
+                        Hi! I'm Amani's AI Assistant. How can I help you today?
+                    </div>
+                </div>
+
+                <form id="ai-chat-form" class="ai-form">
+                    <input
+                        type="text"
+                        id="ai-question"
+                        placeholder="Ask a question..."
+                        autocomplete="off"
+                        aria-label="Your question"
+                        required
+                    >
+                    <button type="submit" class="btn add-to-cart">Ask AI</button>
+                </form>
+
+                <a
+                    href="https://wa.me/254721478629"
+                    target="_blank"
+                    rel="noopener"
+                    class="btn btn-secondary"
+                >
+                    Prefer WhatsApp? Chat with Amani
+                </a>
+
+            </div>
+        </section>
+
+        <section class="onepage-section" id="contact">
             <h2>Get in touch</h2>
             <p>Send an enquiry and expect a reply within one business day.</p>
 
-            <form id="enquiry-form" class="checkout-form-container" style="padding:1.5rem;max-width:520px;">
+            <form id="enquiry-form" class="checkout-form-container">
 
-    <div class="form-group">
-        <label for="enquiry-name">Full name</label>
-        <input type="text" id="enquiry-name" required>
-    </div>
+                <div class="form-group">
+                    <label for="enquiry-name">Full name</label>
+                    <input type="text" id="enquiry-name" required>
+                </div>
 
-    <div class="form-group">
-        <label for="enquiry-phone">Phone number</label>
-        <input type="tel" id="enquiry-phone" placeholder="07XXXXXXXX" required>
-    </div>
+                <div class="form-group">
+                    <label for="enquiry-phone">Phone number</label>
+                    <input type="tel" id="enquiry-phone" placeholder="07XXXXXXXX" required>
+                </div>
 
-    <div class="form-group">
-        <label for="enquiry-email">Email address</label>
-        <input type="email" id="enquiry-email" placeholder="you@example.com">
-    </div>
+                <div class="form-group full">
+                    <label for="enquiry-email">Email address</label>
+                    <input type="email" id="enquiry-email" placeholder="you@example.com">
+                </div>
 
-    <div class="form-group">
-        <label for="enquiry-message">Message</label>
-        <textarea id="enquiry-message" rows="4" placeholder="Tell us a bit about what you need"></textarea>
-    </div>
+                <div class="form-group full">
+                    <label for="enquiry-message">Message</label>
+                    <textarea id="enquiry-message" rows="4" placeholder="Tell us a bit about what you need"></textarea>
+                </div>
 
-    <button type="submit" class="btn add-to-cart">Send enquiry</button>
+                <div class="form-footer full">
+                    <button type="submit" class="btn add-to-cart">Send enquiry</button>
+                    <p class="enquiry-note">
+                        This sends your message straight to WhatsApp — no backend required.
+                    </p>
+                </div>
 
-    <p class="enquiry-note">
-        This sends your message straight to WhatsApp — no backend required.
-    </p>
-
-</form>
+            </form>
         </section>
 
     </main>
@@ -184,15 +254,14 @@
     </footer>
 
     <a
-        
-    id="whatsapp-float"
-    href="https://wa.me/254721478629"
-    class="whatsapp-float"
-    aria-label="Chat on WhatsApp"
-    title="Chat on WhatsApp"
->💬</a>
+        id="whatsapp-float"
+        href="https://wa.me/254721478629"
+        class="whatsapp-float"
+        aria-label="Chat on WhatsApp"
+        title="Chat on WhatsApp"
+    >💬</a>
 
-   <script>
+<script>
     // Single source of truth for the WhatsApp number.
     // Change it here only — everything else updates automatically.
     const WHATSAPP_NUMBER = '254721478629';
@@ -226,83 +295,122 @@
 
         window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(text)}`, "_blank");
     });
-       // ================================
-// AI ASSISTANT
-// ================================
 
-const AI_WORKER_URL =
-    "https://priorityfixa-ai.priorityfixa.workers.dev/";
+    // ================================
+    // REGISTRATION (DEMO)
+    // Simulates the M-Pesa prompt. Replace with a call to your
+    // payment backend when the real integration is connected.
+    // ================================
 
-const aiForm = document.getElementById("ai-chat-form");
-const aiQuestion = document.getElementById("ai-question");
-const aiMessages = document.getElementById("ai-messages");
+    const regForm = document.getElementById("register-form");
+    const regStatus = document.getElementById("reg-status");
+    const regSubmit = document.getElementById("reg-submit");
 
-aiForm.addEventListener("submit", async function (event) {
-
-    event.preventDefault();
-
-    const question = aiQuestion.value.trim();
-
-    if (!question) return;
-
-    // Show customer's question
-    const userMessage = document.createElement("div");
-    userMessage.className = "ai-message ai-user";
-    userMessage.textContent = question;
-
-    aiMessages.appendChild(userMessage);
-
-    // Clear input
-    aiQuestion.value = "";
-
-    // Show loading message
-    const loadingMessage = document.createElement("div");
-    loadingMessage.className = "ai-message ai-bot";
-    loadingMessage.textContent = "Thinking...";
-
-    aiMessages.appendChild(loadingMessage);
-
-    try {
-
-        const response = await fetch(AI_WORKER_URL, {
-
-            method: "POST",
-
-            headers: {
-                "Content-Type": "application/json"
-            },
-
-            body: JSON.stringify({
-                message: question
-            })
-
-        });
-
-        const data = await response.json();
-
-        loadingMessage.remove();
-
-        if (!response.ok) {
-            throw new Error(data.error || "AI request failed");
-        }
-
-        const aiMessage = document.createElement("div");
-        aiMessage.className = "ai-message ai-bot";
-        aiMessage.textContent = data.reply;
-
-        aiMessages.appendChild(aiMessage);
-
-    } catch (error) {
-
-        loadingMessage.textContent =
-            "Sorry, I couldn't connect right now. Please contact Amani on WhatsApp.";
-
-        console.error("AI Assistant Error:", error);
+    function showRegStatus(kind, message) {
+        regStatus.hidden = false;
+        regStatus.className = "pay-status full " + kind;
+        regStatus.textContent = message;
     }
 
-    // Scroll to latest message
-    aiMessages.scrollTop = aiMessages.scrollHeight;
-});
+    regForm.addEventListener("submit", function (event) {
+        event.preventDefault();
+
+        const name = document.getElementById("reg-name").value.trim();
+        const phone = document.getElementById("reg-phone").value.trim();
+        const outcome = document.getElementById("demo-outcome").value;
+
+        regSubmit.disabled = true;
+        showRegStatus("pending", "Sending a payment prompt to " + phone + ". Enter your M-Pesa PIN on your phone.");
+
+        setTimeout(function () {
+            if (outcome === "paid") {
+                showRegStatus("success", "Payment received. Thank you, " + name + ". Your registration is confirmed and a receipt is on its way.");
+            } else if (outcome === "cancelled") {
+                showRegStatus("error", "Payment was cancelled, so you are not registered yet. Press pay to try again.");
+            } else {
+                showRegStatus("error", "The prompt timed out and no money was taken. Press pay to try again.");
+            }
+            regSubmit.disabled = false;
+        }, 2200);
+    });
+
+    // ================================
+    // AI ASSISTANT
+    // ================================
+
+    const AI_WORKER_URL =
+        "https://priorityfixa-ai.priorityfixa.workers.dev/";
+
+    const aiForm = document.getElementById("ai-chat-form");
+    const aiQuestion = document.getElementById("ai-question");
+    const aiMessages = document.getElementById("ai-messages");
+
+    aiForm.addEventListener("submit", async function (event) {
+
+        event.preventDefault();
+
+        const question = aiQuestion.value.trim();
+
+        if (!question) return;
+
+        // Show customer's question
+        const userMessage = document.createElement("div");
+        userMessage.className = "ai-message ai-user";
+        userMessage.textContent = question;
+
+        aiMessages.appendChild(userMessage);
+
+        // Clear input
+        aiQuestion.value = "";
+
+        // Show loading message
+        const loadingMessage = document.createElement("div");
+        loadingMessage.className = "ai-message ai-bot";
+        loadingMessage.textContent = "Thinking...";
+
+        aiMessages.appendChild(loadingMessage);
+
+        try {
+
+            const response = await fetch(AI_WORKER_URL, {
+
+                method: "POST",
+
+                headers: {
+                    "Content-Type": "application/json"
+                },
+
+                body: JSON.stringify({
+                    message: question
+                })
+
+            });
+
+            const data = await response.json();
+
+            loadingMessage.remove();
+
+            if (!response.ok) {
+                throw new Error(data.error || "AI request failed");
+            }
+
+            const aiMessage = document.createElement("div");
+            aiMessage.className = "ai-message ai-bot";
+            aiMessage.textContent = data.reply;
+
+            aiMessages.appendChild(aiMessage);
+
+        } catch (error) {
+
+            loadingMessage.textContent =
+                "Sorry, I couldn't connect right now. Please contact Amani on WhatsApp.";
+
+            console.error("AI Assistant Error:", error);
+        }
+
+        // Scroll to latest message
+        aiMessages.scrollTop = aiMessages.scrollHeight;
+    });
 </script>
 </body>
 </html>
