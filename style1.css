@@ -125,3 +125,59 @@ main { flex: 1; }
     html { scroll-behavior: auto; }
     .package { transition: none; }
 }
+
+/* Complexity label on each option */
+.package small {
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--accent);
+}
+
+/* Header link */
+.site-header { justify-content: space-between; gap: 16px; }
+
+.header-link {
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--accent);
+    border-bottom: 1px solid transparent;
+}
+
+.header-link:hover { border-bottom-color: var(--accent); }
+
+/* "Something else?" line */
+.other { margin-top: 16px; font-size: 14px; color: var(--muted); }
+
+.other a {
+    color: var(--accent);
+    font-weight: 500;
+    border-bottom: 1px solid transparent;
+}
+
+.other a:hover { border-bottom-color: var(--accent); }
+
+/* What to expect */
+.onepage-section-alt { background: var(--surface); }
+
+.onepage-section h2 {
+    margin: 0 0 14px;
+    font-size: 22px;
+    font-weight: 600;
+    line-height: 1.2;
+}
+
+.trust-list {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+}
+
+.trust-list h3 { margin: 0 0 4px; font-size: 16px; font-weight: 600; }
+.trust-list p { font-size: 14px; color: var(--muted); }
+
+.package { background: var(--bg); }
+.package:hover { background: var(--surface); }
+
+@media (max-width: 640px) {
+    .trust-list { grid-template-columns: 1fr; gap: 14px; }
+}
