@@ -268,6 +268,58 @@ function showPaymentStatus(
 
 
 /* =========================
+   TICKET LINK
+   When the Worker returns a ticketUrl for a paid order that
+   holds event tickets, show a "View your ticket" button under
+   the payment message. Orders without tickets (shop, stall)
+   get no ticketUrl, so nothing is shown.
+========================= */
+
+function showTicketLink(ticketUrl) {
+
+    if (!ticketUrl) {
+        return;
+    }
+
+    const content =
+        document.querySelector(
+            "#payment-status .payment-status-content"
+        );
+
+    if (!content) {
+        return;
+    }
+
+    const wrapper =
+        document.createElement("p");
+
+    wrapper.className =
+        "payment-ticket";
+
+    const link =
+        document.createElement("a");
+
+    link.href = ticketUrl;
+    link.target = "_blank";
+    link.rel = "noopener";
+    link.className = "btn add-to-cart";
+    link.textContent = "View your ticket";
+
+    const note =
+        document.createElement("small");
+
+    note.textContent =
+        " We've also emailed you this link. Keep it to show at the entrance.";
+
+    wrapper.appendChild(link);
+    wrapper.appendChild(note);
+
+    content.appendChild(wrapper);
+
+}
+
+
+/* =========================
    STOP PAYMENT POLLING
 ========================= */
 
@@ -364,6 +416,12 @@ async function checkPaymentStatus(
                 "✓ Payment Successful",
                 "Your M-Pesa payment has been received. Your order is now confirmed.",
                 receipt
+            );
+
+            showTicketLink(
+                result.ticketUrl ||
+                result.order?.ticketUrl ||
+                null
             );
 
             if (submitButton) {
