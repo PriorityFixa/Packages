@@ -27,9 +27,9 @@ const EVENTS = [
         isOnline: false,
         image: "https://picsum.photos/seed/summit/600/400",
         tickets: [
-            { id: "early", name: "Early bird", price: 2500, capacity: 50, sold: 50, note: "First 50 tickets" },
-            { id: "standard", name: "Standard", price: 3500, capacity: 200, sold: 143, note: "Full access" },
-            { id: "vip", name: "VIP", price: 6500, capacity: 30, sold: 22, note: "Front row seating" }
+            { id: "early", name: "Early bird", price: 10, capacity: 50, sold: 50, note: "First 50 tickets" },
+            { id: "standard", name: "Standard", price: 10, capacity: 200, sold: 143, note: "Full access" },
+            { id: "vip", name: "VIP", price: 10, capacity: 30, sold: 22, note: "Front row seating" }
         ]
     },
 
@@ -61,8 +61,8 @@ const EVENTS = [
         isOnline: false,
         image: "https://picsum.photos/seed/retreat/600/400",
         tickets: [
-            { id: "single", name: "Single seat", price: 12000, capacity: 40, sold: 31, note: "One person" },
-            { id: "team", name: "Team of five", price: 50000, capacity: 8, sold: 3, note: "Five people, one booking" }
+            { id: "single", name: "Single seat", price: 10, capacity: 40, sold: 31, note: "One person" },
+            { id: "team", name: "Team of five", price: 10, capacity: 8, sold: 3, note: "Five people, one booking" }
         ]
     },
 
@@ -78,7 +78,7 @@ const EVENTS = [
         lat: -1.2606,
         lng: 36.8066,
         isOnline: false,
-        price: 3500,
+        price: 10,
         image: "https://picsum.photos/seed/summit2026/600/400"
     },
 
@@ -106,7 +106,7 @@ const EVENTS = [
         lat: -0.7167,
         lng: 36.4333,
         isOnline: false,
-        price: 12000,
+        price: 10,
         image: "https://picsum.photos/seed/retreat2026/600/400"
     }
 
