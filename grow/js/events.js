@@ -9,6 +9,8 @@
 
 const ATTENDEE_STORAGE_KEY = "priorityfixa_attendee";
 
+/* Ticket prices and seats here are only a fallback. The real ones are in the
+   Worker's CATALOGUE and are loaded by js/catalogue.js when the page opens. */
 const EVENTS = [
 
     /* ---------- Upcoming ---------- */
@@ -757,7 +759,7 @@ function showFreeConfirmation(container, event, quantity, attendee) {
    INITIALIZE
 ========================= */
 
-document.addEventListener("DOMContentLoaded", () => {
+function renderEventsOnPage() {
 
     if (document.getElementById("events-list")) {
         renderEventList("events-list");
@@ -782,4 +784,6 @@ document.addEventListener("DOMContentLoaded", () => {
     if (document.getElementById("event-detail")) {
         renderEventDetail();
     }
-});
+}
+
+document.addEventListener("DOMContentLoaded", renderEventsOnPage);
