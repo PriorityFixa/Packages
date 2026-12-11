@@ -206,3 +206,11 @@ main { flex: 1; }
 .package-list .package:nth-child(1):hover { background: #fff; border-color: #e8873a; }
 .package-list .package:nth-child(2):hover { background: #fff; border-color: #3a8fd9; }
 .package-list .package:nth-child(3):hover { background: #fff; border-color: #3aa874; }
+
+/* Four options: two by two on wider screens */
+.package-list { grid-template-columns: repeat(2, 1fr); }
+@media (max-width: 640px) { .package-list { grid-template-columns: 1fr; } }
+
+.package-list .package:nth-child(4) { background: #f5f0fb; border-color: #dccff0; border-top-color: #9a6fd6; }
+.package-list .package:nth-child(4) small, .package-list .package:nth-child(4) em, .package-list .package:nth-child(4):hover strong { color: #6a3fa0; }
+.package-list .package:nth-child(4):hover { background: #fff; border-color: #9a6fd6; }
