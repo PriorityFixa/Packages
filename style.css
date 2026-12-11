@@ -126,7 +126,7 @@ main { flex: 1; }
     .package { transition: none; }
 }
 
-/* Label above each option */
+/* Complexity label on each option */
 .package small {
     font-size: 12px;
     font-weight: 500;
@@ -183,3 +183,26 @@ main { flex: 1; }
 }
 
 .package em { display: block; margin-top: 6px; font-style: normal; font-size: 13px; color: var(--accent); }
+
+/* Logo header (the logo has white lettering, so the header is dark) */
+.site-header { min-height: 56px; background: #0b0f14; border-bottom: 0; }
+.brand { display: flex; align-items: center; }
+.brand { flex: none; }
+.brand img { display: block; flex: none; height: 36px; width: auto; max-width: none; aspect-ratio: 710 / 237; object-fit: contain; }
+.site-header .header-link { color: #fff; border: 1px solid rgba(255,255,255,.35); border-radius: var(--radius); padding: 6px 14px; }
+.site-header .header-link:hover { border-color: #fff; }
+@media (max-width: 640px) { .brand img { height: 32px; } }
+
+/* Faint colour on each option so the three are easy to tell apart */
+.package-list .package { border-top-width: 3px; }
+.package-list .package:nth-child(1) { background: #fdf4ea; border-color: #f0d5b5; border-top-color: #e8873a; }
+.package-list .package:nth-child(2) { background: #eef5fc; border-color: #c9ddf1; border-top-color: #3a8fd9; }
+.package-list .package:nth-child(3) { background: #edf7f1; border-color: #c6e2d3; border-top-color: #3aa874; }
+
+.package-list .package:nth-child(1) small, .package-list .package:nth-child(1) em, .package-list .package:nth-child(1):hover strong { color: #a24d0b; }
+.package-list .package:nth-child(2) small, .package-list .package:nth-child(2) em, .package-list .package:nth-child(2):hover strong { color: #14609f; }
+.package-list .package:nth-child(3) small, .package-list .package:nth-child(3) em, .package-list .package:nth-child(3):hover strong { color: #1b7048; }
+
+.package-list .package:nth-child(1):hover { background: #fff; border-color: #e8873a; }
+.package-list .package:nth-child(2):hover { background: #fff; border-color: #3a8fd9; }
+.package-list .package:nth-child(3):hover { background: #fff; border-color: #3aa874; }
