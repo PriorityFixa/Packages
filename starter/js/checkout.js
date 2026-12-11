@@ -646,6 +646,57 @@ async function handleCheckoutSubmit(event) {
             orderResult.order;
 
 
+        /* =========================
+           PRICES CHANGED?
+           The Worker prices every order. If its total is
+           different from what the customer saw, update the
+           cart and ask them to check before paying.
+        ========================= */
+
+        if (
+            Math.round(Number(order.total)) !==
+            Math.round(total)
+        ) {
+
+            const fresh = getCart();
+
+            fresh.forEach(line => {
+
+                const priced =
+                    (order.items || []).find(
+                        item => item.id === line.id
+                    );
+
+                if (priced) {
+                    line.price = priced.price;
+                }
+
+            });
+
+            saveCart(fresh);
+
+            renderCheckoutSummary();
+
+            showPaymentStatus(
+                "error",
+                "Prices have changed",
+                "Some prices were updated. Please check your total and press the button again."
+            );
+
+            if (submitButton) {
+
+                submitButton.disabled = false;
+
+                submitButton.textContent =
+                    "Continue to payment";
+
+            }
+
+            return;
+
+        }
+
+
         console.log(
             "Order created:",
             order
