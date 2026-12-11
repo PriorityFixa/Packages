@@ -1,9 +1,70 @@
 /* =========================================================
-   MOCK EVENTS DATA
-   Replace this with a fetch to the real API once it exists.
+   EVENTS
+   Sample data. Replace with a fetch to the real API once it exists.
+
+   Each event has ticket types. "capacity" and "sold" are sample
+   numbers only: a live site needs the API to count sales and stop
+   selling a ticket type when it is full.
 ========================================================= */
 
+const ATTENDEE_STORAGE_KEY = "priorityfixa_attendee";
+
 const EVENTS = [
+
+    /* ---------- Upcoming ---------- */
+
+    {
+        id: "evt-leadership-summit-2027",
+        title: "Leadership Summit 2027",
+        description: "A half-day summit on leading through change, with panel discussions and a live Q&A.",
+        date: "2027-03-18",
+        time: "9:00 AM – 1:00 PM",
+        venueName: "Sarit Centre, Nairobi",
+        lat: -1.2606,
+        lng: 36.8066,
+        isOnline: false,
+        image: "https://picsum.photos/seed/summit/600/400",
+        tickets: [
+            { id: "early", name: "Early bird", price: 2500, capacity: 50, sold: 50, note: "First 50 tickets" },
+            { id: "standard", name: "Standard", price: 3500, capacity: 200, sold: 143, note: "Full access" },
+            { id: "vip", name: "VIP", price: 6500, capacity: 30, sold: 22, note: "Front row seating" }
+        ]
+    },
+
+    {
+        id: "evt-voice-workshop-2027",
+        title: "Finding Your Voice — Speaking Workshop",
+        description: "A practical evening workshop on public speaking fundamentals for first-time speakers.",
+        date: "2027-01-12",
+        time: "6:00 PM – 8:30 PM",
+        venueName: "Online (Zoom)",
+        lat: null,
+        lng: null,
+        isOnline: true,
+        image: "https://picsum.photos/seed/workshop/600/400",
+        tickets: [
+            { id: "rsvp", name: "Free RSVP", price: 0, capacity: 100, sold: 61, note: "Join online" }
+        ]
+    },
+
+    {
+        id: "evt-team-retreat-2027",
+        title: "Team Offsite: Building Trust",
+        description: "A guided full-day retreat for leadership teams looking to reset and realign.",
+        date: "2027-02-20",
+        time: "8:30 AM – 4:00 PM",
+        venueName: "Lake Naivasha Resort",
+        lat: -0.7167,
+        lng: 36.4333,
+        isOnline: false,
+        image: "https://picsum.photos/seed/retreat/600/400",
+        tickets: [
+            { id: "single", name: "Single seat", price: 12000, capacity: 40, sold: 31, note: "One person" },
+            { id: "team", name: "Team of five", price: 50000, capacity: 8, sold: 3, note: "Five people, one booking" }
+        ]
+    },
+
+    /* ---------- Past ---------- */
 
     {
         id: "evt-leadership-summit",
@@ -16,7 +77,7 @@ const EVENTS = [
         lng: 36.8066,
         isOnline: false,
         price: 3500,
-        image: "https://picsum.photos/seed/summit/600/400"
+        image: "https://picsum.photos/seed/summit2026/600/400"
     },
 
     {
@@ -30,7 +91,7 @@ const EVENTS = [
         lng: null,
         isOnline: true,
         price: 0,
-        image: "https://picsum.photos/seed/workshop/600/400"
+        image: "https://picsum.photos/seed/workshop2026/600/400"
     },
 
     {
@@ -44,7 +105,7 @@ const EVENTS = [
         lng: 36.4333,
         isOnline: false,
         price: 12000,
-        image: "https://picsum.photos/seed/retreat/600/400"
+        image: "https://picsum.photos/seed/retreat2026/600/400"
     }
 
 ];
@@ -53,6 +114,17 @@ const EVENTS = [
 /* =========================
    HELPERS
 ========================= */
+
+function escapeHtml(value) {
+
+    return String(value).replace(/[&<>"']/g, char => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+    }[char]));
+}
 
 function formatEventDate(dateStr) {
 
@@ -65,41 +137,130 @@ function formatEventDate(dateStr) {
     });
 }
 
+function todayISO() {
+
+    const now = new Date();
+
+    return [
+        now.getFullYear(),
+        String(now.getMonth() + 1).padStart(2, "0"),
+        String(now.getDate()).padStart(2, "0")
+    ].join("-");
+}
+
+function isPastEvent(event) {
+    return event.date < todayISO();
+}
+
+function getTickets(event) {
+
+    if (Array.isArray(event.tickets) && event.tickets.length > 0) {
+        return event.tickets;
+    }
+
+    return [{
+        id: "general",
+        name: "General",
+        price: event.price || 0,
+        capacity: null,
+        sold: 0,
+        note: ""
+    }];
+}
+
+function ticketSeatsLeft(ticket) {
+
+    if (ticket.capacity === null || ticket.capacity === undefined) {
+        return Infinity;
+    }
+
+    return Math.max(0, ticket.capacity - (ticket.sold || 0));
+}
+
+function lowestPrice(event) {
+
+    const tickets = getTickets(event);
+
+    const available = tickets.filter(t => ticketSeatsLeft(t) > 0);
+
+    const pool = available.length > 0 ? available : tickets;
+
+    return Math.min(...pool.map(t => Number(t.price)));
+}
+
+function seatsInfo(event) {
+
+    const tickets = getTickets(event);
+
+    if (tickets.some(t => ticketSeatsLeft(t) === Infinity)) {
+        return { left: null, soldOut: false, low: false, text: "" };
+    }
+
+    const left = tickets.reduce((sum, t) => sum + ticketSeatsLeft(t), 0);
+
+    if (left === 0) {
+        return { left, soldOut: true, low: false, text: "Sold out" };
+    }
+
+    const low = left <= 20;
+
+    return {
+        left,
+        soldOut: false,
+        low,
+        text: low ? `Only ${left} left` : `${left} seats left`
+    };
+}
+
 function getEventFromQuery() {
 
     const params = new URLSearchParams(window.location.search);
 
     const id = params.get("id");
 
-    return EVENTS.find(event => event.id === id) || EVENTS[0];
+    const found = EVENTS.find(event => event.id === id);
+
+    if (found) {
+        return found;
+    }
+
+    return EVENTS.find(event => !isPastEvent(event)) || EVENTS[0];
 }
 
 
 /* =========================
    RENDER EVENT LIST
+   scope: "all" | "upcoming" | "past"
 ========================= */
 
-function renderEventList(targetId = "events-list", limit = null) {
+function renderEventCard(event) {
 
-    const container = document.getElementById(targetId);
+    const past = isPastEvent(event);
+    const seats = seatsInfo(event);
+    const tickets = getTickets(event);
+    const allFree = tickets.every(t => Number(t.price) === 0);
 
-    if (!container || typeof EVENTS === "undefined") {
-        return;
+    const priceLabel = allFree ? "Free" : `From ${formatPrice(lowestPrice(event))}`;
+
+    let actionLabel = "Get tickets";
+
+    if (past) {
+        actionLabel = "View recap";
+    } else if (seats.soldOut) {
+        actionLabel = "Sold out";
+    } else if (allFree) {
+        actionLabel = "Reserve seat";
     }
 
-    const upcoming = [...EVENTS].sort(
-        (a, b) => new Date(a.date) - new Date(b.date)
-    );
+    const seatsClass = seats.soldOut ? "sold-out" : (seats.low ? "low" : "");
 
-    const list = limit ? upcoming.slice(0, limit) : upcoming;
+    return `
 
-    container.innerHTML = list.map(event => `
-
-        <article class="event-card">
+        <article class="event-card${past ? " is-past" : ""}">
 
             <img
                 src="${event.image}"
-                alt="${event.title}"
+                alt="${escapeHtml(event.title)}"
                 class="event-image"
                 loading="lazy"
             >
@@ -107,25 +268,25 @@ function renderEventList(targetId = "events-list", limit = null) {
             <div class="event-body">
 
                 <span class="event-date-badge">
-                    ${formatEventDate(event.date)}
+                    ${past ? "Ended · " : ""}${formatEventDate(event.date)}
                 </span>
 
                 <h3>
                     <a href="event-detail.html?id=${event.id}">
-                        ${event.title}
+                        ${escapeHtml(event.title)}
                     </a>
                 </h3>
 
-                <p class="event-venue">${event.venueName}</p>
+                <p class="event-venue">${escapeHtml(event.venueName)}</p>
+
+                ${(!past && seats.text) ? `<p class="event-seats ${seatsClass}">${seats.text}</p>` : ""}
 
                 <div class="event-footer">
 
-                    <span class="event-price">
-                        ${event.price > 0 ? formatPrice(event.price) : "Free"}
-                    </span>
+                    ${past ? "<span></span>" : `<span class="event-price">${priceLabel}</span>`}
 
                     <a class="btn btn-secondary" href="event-detail.html?id=${event.id}">
-                        View details
+                        ${actionLabel}
                     </a>
 
                 </div>
@@ -134,7 +295,45 @@ function renderEventList(targetId = "events-list", limit = null) {
 
         </article>
 
-    `).join("");
+    `;
+}
+
+function renderEventList(targetId = "events-list", limit = null, scope = "all") {
+
+    const container = document.getElementById(targetId);
+
+    if (!container || typeof EVENTS === "undefined") {
+        return;
+    }
+
+    let events = [...EVENTS];
+
+    if (scope === "upcoming") {
+        events = events.filter(event => !isPastEvent(event));
+    } else if (scope === "past") {
+        events = events.filter(isPastEvent);
+    }
+
+    events.sort((a, b) =>
+        scope === "past"
+            ? new Date(b.date) - new Date(a.date)
+            : new Date(a.date) - new Date(b.date)
+    );
+
+    if (limit) {
+        events = events.slice(0, limit);
+    }
+
+    if (events.length === 0) {
+
+        container.innerHTML = scope === "past"
+            ? `<p class="empty-note">No past events yet.</p>`
+            : `<p class="empty-note">No upcoming events right now. Message us on WhatsApp to hear about the next one.</p>`;
+
+        return;
+    }
+
+    container.innerHTML = events.map(renderEventCard).join("");
 }
 
 
@@ -226,6 +425,10 @@ function renderEventDetail() {
 
     const event = getEventFromQuery();
 
+    const past = isPastEvent(event);
+
+    const tickets = getTickets(event);
+
     if (typeof BUSINESS_CONFIG !== "undefined") {
         document.title = `${event.title} | ${BUSINESS_CONFIG.name}`;
     }
@@ -247,79 +450,306 @@ function renderEventDetail() {
 
     container.innerHTML = `
 
-        <img src="${event.image}" alt="${event.title}" class="event-detail-image">
+        <img src="${event.image}" alt="${escapeHtml(event.title)}" class="event-detail-image">
 
         <span class="event-date-badge">
-            ${formatEventDate(event.date)} · ${event.time}
+            ${past ? "Ended · " : ""}${formatEventDate(event.date)} · ${escapeHtml(event.time)}
         </span>
 
-        <h1>${event.title}</h1>
+        <h1>${escapeHtml(event.title)}</h1>
 
-        <p class="event-venue">${event.venueName}</p>
+        <p class="event-venue">${escapeHtml(event.venueName)}</p>
 
-        <p>${event.description}</p>
+        <p>${escapeHtml(event.description)}</p>
 
         ${mapEmbed}
 
-        <form class="event-register-form" id="event-register-form">
+        <div id="event-registration"></div>
+
+    `;
+
+    const registration = document.getElementById("event-registration");
+
+    if (past) {
+
+        registration.innerHTML = `
+            <div class="event-ended" role="note">
+                This event has ended.
+                <a href="index.html#upcoming"><strong>See upcoming events</strong></a>
+            </div>
+        `;
+
+        return;
+    }
+
+    const anyAvailable = tickets.some(t => ticketSeatsLeft(t) > 0);
+
+    if (!anyAvailable) {
+
+        renderWaitlist(registration, event);
+
+        return;
+    }
+
+    renderTicketForm(registration, event, tickets);
+}
+
+
+function renderWaitlist(container, event) {
+
+    container.innerHTML = `
+        <div class="event-ended" role="note">
+            <strong>Sold out.</strong>
+            Join the waitlist and we will message you if seats open up.
+            <br>
+            <button type="button" class="btn btn-secondary" id="waitlist-btn">
+                Join waitlist on WhatsApp
+            </button>
+        </div>
+    `;
+
+    document.getElementById("waitlist-btn").addEventListener("click", () => {
+
+        const number = typeof WHATSAPP_NUMBER !== "undefined" ? WHATSAPP_NUMBER : "";
+
+        const text = `Hi, please add me to the waitlist for ${event.title}.`;
+
+        window.open(
+            `https://wa.me/${number}?text=${encodeURIComponent(text)}`,
+            "_blank"
+        );
+    });
+}
+
+
+function renderTicketForm(container, event, tickets) {
+
+    const firstAvailable = tickets.findIndex(t => ticketSeatsLeft(t) > 0);
+
+    const options = tickets.map((ticket, index) => {
+
+        const left = ticketSeatsLeft(ticket);
+
+        const soldOut = left === 0;
+
+        const priceText = Number(ticket.price) > 0
+            ? formatPrice(ticket.price)
+            : "Free";
+
+        let seatsText = "";
+
+        if (soldOut) {
+            seatsText = "Sold out";
+        } else if (left !== Infinity) {
+            seatsText = `${left} left`;
+        }
+
+        return `
+
+            <label class="ticket-option${soldOut ? " is-soldout" : ""}">
+
+                <span class="ticket-main">
+
+                    <input
+                        type="radio"
+                        name="ticket"
+                        value="${ticket.id}"
+                        ${soldOut ? "disabled" : ""}
+                        ${index === firstAvailable ? "checked" : ""}
+                    >
+
+                    <span>
+                        <strong>${escapeHtml(ticket.name)}</strong>
+                        ${ticket.note ? `<small>${escapeHtml(ticket.note)}</small>` : ""}
+                    </span>
+
+                </span>
+
+                <span class="ticket-side">
+                    <strong>${priceText}</strong>
+                    ${seatsText ? `<small>${seatsText}</small>` : ""}
+                </span>
+
+            </label>
+
+        `;
+
+    }).join("");
+
+    container.innerHTML = `
+
+        <form class="ticket-form" id="ticket-form">
+
+            <fieldset class="ticket-options">
+                <legend>Choose a ticket</legend>
+                ${options}
+            </fieldset>
+
+            <div class="form-group full">
+                <label for="ticket-qty">Number of tickets</label>
+                <input type="number" id="ticket-qty" min="1" max="10" value="1" required>
+            </div>
 
             <div class="form-group">
                 <label for="reg-name">Full name</label>
-                <input type="text" id="reg-name" required>
+                <input type="text" id="reg-name" autocomplete="name" required>
             </div>
 
             <div class="form-group">
                 <label for="reg-phone">Phone number</label>
-                <input type="tel" id="reg-phone" placeholder="07XXXXXXXX" required>
+                <input type="tel" id="reg-phone" placeholder="07XXXXXXXX" autocomplete="tel" required>
             </div>
 
-            <div class="form-group">
+            <div class="form-group full">
                 <label for="reg-email">Email address</label>
-                <input type="email" id="reg-email">
+                <input type="email" id="reg-email" autocomplete="email">
             </div>
 
-            <button type="submit" class="btn add-to-cart">
-                ${event.price > 0 ? `Reserve seat — ${formatPrice(event.price)}` : "Reserve your free seat"}
-            </button>
+            <div class="form-footer full">
+                <button type="submit" class="btn add-to-cart" id="ticket-submit"></button>
+            </div>
 
         </form>
 
     `;
 
-    document.getElementById("event-register-form").addEventListener("submit", (submitEvent) => {
+    const form = container.querySelector("#ticket-form");
+    const qtyInput = form.querySelector("#ticket-qty");
+    const submitButton = form.querySelector("#ticket-submit");
+    const radios = Array.from(form.querySelectorAll('input[name="ticket"]'));
+
+    function selectedTicket() {
+
+        const checked = radios.find(radio => radio.checked);
+
+        return tickets.find(ticket => ticket.id === checked.value);
+    }
+
+    function clampQuantity() {
+
+        const left = ticketSeatsLeft(selectedTicket());
+
+        const max = Math.min(10, left === Infinity ? 10 : left);
+
+        qtyInput.max = String(max);
+
+        let qty = parseInt(qtyInput.value, 10);
+
+        if (!qty || qty < 1) {
+            qty = 1;
+        }
+
+        if (qty > max) {
+            qty = max;
+        }
+
+        qtyInput.value = String(qty);
+    }
+
+    function updateLabel() {
+
+        const ticket = selectedTicket();
+
+        const qty = parseInt(qtyInput.value, 10) || 1;
+
+        const total = Number(ticket.price) * qty;
+
+        submitButton.textContent = total > 0
+            ? `Continue to payment — ${formatPrice(total)}`
+            : "Reserve free seat";
+
+        form.querySelectorAll(".ticket-option").forEach(option => {
+            option.classList.toggle(
+                "is-selected",
+                option.querySelector("input").checked
+            );
+        });
+    }
+
+    form.addEventListener("change", () => {
+        clampQuantity();
+        updateLabel();
+    });
+
+    qtyInput.addEventListener("input", updateLabel);
+
+    clampQuantity();
+    updateLabel();
+
+    form.addEventListener("submit", submitEvent => {
 
         submitEvent.preventDefault();
 
-        // Registration capture: the seat becomes a cart line item so it
-        // flows through the same order + M-Pesa checkout as products.
-        addToCart({
-            id: event.id,
-            name: `Event seat — ${event.title}`,
-            price: event.price,
-            image: event.image
-        }, 1);
+        clampQuantity();
 
-        if (event.price > 0) {
+        const ticket = selectedTicket();
 
-            // Paid event: send them to checkout to complete payment.
+        const quantity = parseInt(qtyInput.value, 10);
+
+        const attendee = {
+            name: form.querySelector("#reg-name").value.trim(),
+            phone: form.querySelector("#reg-phone").value.trim(),
+            email: form.querySelector("#reg-email").value.trim()
+        };
+
+        if (Number(ticket.price) > 0) {
+
+            // Paid ticket: it becomes a cart line item and flows through the
+            // same order + M-Pesa checkout as everything else.
+            addToCart({
+                id: `${event.id}:${ticket.id}`,
+                name: `${event.title} — ${ticket.name}`,
+                price: ticket.price,
+                image: event.image
+            }, quantity);
+
+            // Pre-fill the checkout form so the attendee does not type twice.
+            try {
+                sessionStorage.setItem(ATTENDEE_STORAGE_KEY, JSON.stringify(attendee));
+            } catch (error) {
+                console.warn("Could not save attendee details:", error);
+            }
+
             window.location.href = "checkout.html";
 
-        } else {
-
-            // Free event: registration is the whole transaction, so this
-            // is where the "automated confirmation" message fires —
-            // in production, trigger an SMS/email/WhatsApp send here.
-            document.getElementById("event-detail").insertAdjacentHTML(
-                "beforeend",
-                `<div class="payment-status success" style="margin-top:1.5rem;">
-                    <div class="payment-status-content">
-                        <h3>✓ You're registered</h3>
-                        <p>A confirmation has been sent to your phone and email.</p>
-                    </div>
-                </div>`
-            );
+            return;
         }
+
+        // Free ticket: registration is the whole transaction.
+        showFreeConfirmation(container, event, quantity, attendee);
+
+        submitButton.disabled = true;
     });
+}
+
+
+function showFreeConfirmation(container, event, quantity, attendee) {
+
+    container.querySelectorAll(".payment-status").forEach(el => el.remove());
+
+    const box = document.createElement("div");
+    box.className = "payment-status success";
+    box.setAttribute("role", "status");
+
+    const inner = document.createElement("div");
+    inner.className = "payment-status-content";
+
+    const heading = document.createElement("h3");
+    heading.textContent = "✓ You're registered";
+
+    const text = document.createElement("p");
+
+    // Sample message. A live setup sends the confirmation from the API.
+    text.textContent =
+        `${attendee.name}, ${quantity === 1 ? "your seat is" : quantity + " seats are"} ` +
+        `reserved for ${event.title}. In a live setup, a confirmation is sent to ` +
+        `${attendee.phone}${attendee.email ? " and " + attendee.email : ""}.`;
+
+    inner.appendChild(heading);
+    inner.appendChild(text);
+    box.appendChild(inner);
+
+    container.appendChild(box);
 }
 
 
@@ -333,8 +763,16 @@ document.addEventListener("DOMContentLoaded", () => {
         renderEventList("events-list");
     }
 
+    if (document.getElementById("upcoming-events-list")) {
+        renderEventList("upcoming-events-list", null, "upcoming");
+    }
+
+    if (document.getElementById("past-events-list")) {
+        renderEventList("past-events-list", null, "past");
+    }
+
     if (document.getElementById("featured-events-list")) {
-        renderEventList("featured-events-list", 2);
+        renderEventList("featured-events-list", 2, "upcoming");
     }
 
     if (document.getElementById("events-calendar")) {
