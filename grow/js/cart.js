@@ -156,8 +156,8 @@ function renderCartPage(targetId = "cart-page") {
 
             <div class="empty-cart">
                 <h2>Your cart is empty</h2>
-                <p>Browse coaching sessions, courses, and resources.</p>
-                <a href="store.html" class="btn btn-primary">Visit the store</a>
+                <p>Pick an event and choose your tickets.</p>
+                <a href="index.html#upcoming" class="btn btn-primary">See upcoming events</a>
             </div>
 
         `;
