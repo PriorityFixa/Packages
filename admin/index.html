@@ -35,6 +35,11 @@
         input, select { padding: 9px 12px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--bg); color: var(--ink); font: inherit; font-size: 15px; }
         input:focus, select:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px rgba(31,78,95,.15); }
         .hint { font-size: 13px; color: var(--muted); }
+        .refund-box { margin-bottom: 18px; padding: 12px 14px; border: 1px solid #e3b3ab; border-radius: var(--radius); background: #fbf0ee; }
+        .refund-box h2 { margin: 0 0 4px; color: #7d2f26; }
+        .linkish { padding: 0; border: 0; background: none; color: var(--accent); font: inherit; font-size: 13px; text-decoration: underline; cursor: pointer; }
+        td.wrapcell { white-space: normal; min-width: 260px; }
+        pre.raw { margin: 0 0 10px; padding: 10px; overflow-x: auto; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); font-size: 12px; white-space: pre-wrap; word-break: break-all; }
         .checkin { max-width: 560px; margin-bottom: 8px; }
         .checkin label { display: block; font-size: 14px; margin-bottom: 6px; }
         .ci-row { display: flex; flex-wrap: wrap; gap: 8px; }
@@ -85,9 +90,15 @@
             <button role="tab" data-tab="orders" aria-selected="false">Orders</button>
             <button role="tab" data-tab="events" aria-selected="false">Events</button>
             <button role="tab" data-tab="school" aria-selected="false">School and giving</button>
+            <button role="tab" data-tab="activity" aria-selected="false">Activity</button>
         </nav>
 
         <section id="tab-overview">
+            <div class="refund-box" id="refund-box" hidden>
+                <h2>Refunds needed</h2>
+                <p class="hint">These customers paid twice for the same order. Refund the second payment from your M-Pesa account.</p>
+                <div class="wrap"><table><thead><tr><th>Date</th><th>Order</th><th>Customer</th><th>Phone</th><th>Second receipt</th><th class="num">Amount</th></tr></thead><tbody id="refund-body"></tbody></table></div>
+            </div>
             <div class="tiles">
                 <div class="tile"><span>Money received</span><strong id="t-revenue"></strong></div>
                 <div class="tile"><span>Paid orders</span><strong id="t-paid"></strong></div>
@@ -109,7 +120,7 @@
                     <button class="btn btn-small" id="o-csv">Download CSV</button>
                 </div>
             </div>
-            <div class="wrap"><table><thead><tr><th>Date</th><th>Customer</th><th>Phone</th><th>Items</th><th class="num">Total</th><th>Status</th><th>Receipt</th></tr></thead><tbody id="orders-body"></tbody></table></div>
+            <div class="wrap"><table><thead><tr><th>Date</th><th>Customer</th><th>Phone</th><th>Items</th><th class="num">Total</th><th>Status</th><th>Receipt</th><th>Order</th></tr></thead><tbody id="orders-body"></tbody></table></div>
             <p class="hint" style="margin-top:8px" id="o-count"></p>
         </section>
 
@@ -134,6 +145,23 @@
             <div class="wrap"><table><thead><tr><th>Ticket</th><th class="num">Price</th><th class="num">Seats</th><th class="num">Sold</th><th class="num">Left</th></tr></thead><tbody id="tickets-body"></tbody></table></div>
             <div class="head"><h2>Attendees</h2><button class="btn btn-small" id="a-csv">Download CSV</button></div>
             <div class="wrap"><table><thead><tr><th>Ticket</th><th>Ticket no.</th><th>Name</th><th>Phone</th><th>Email</th><th class="num">Qty</th><th>Receipt</th></tr></thead><tbody id="attendees-body"></tbody></table></div>
+        </section>
+
+        <section id="tab-activity" hidden>
+            <div class="head">
+                <h2>Activity log</h2>
+                <div class="tools">
+                    <input type="search" id="l-search" placeholder="Search order, phone, receipt, event" aria-label="Search activity">
+                    <button class="btn btn-small" id="l-csv">Download CSV</button>
+                </div>
+            </div>
+            <p class="hint">Every step of every payment is recorded here and never changed: orders, M-Pesa prompts, M-Pesa replies, check-ins and emails. Click an order number to see only that order.</p>
+            <div class="wrap"><table><thead><tr><th>Time</th><th>Order</th><th>Event</th><th>By</th><th>Details</th></tr></thead><tbody id="log-body"></tbody></table></div>
+            <p class="hint" style="margin-top:8px" id="l-count"></p>
+            <div id="raw-area" hidden>
+                <div class="head"><h2>Raw M-Pesa messages for <span id="raw-order"></span></h2></div>
+                <div id="raw-list"></div>
+            </div>
         </section>
 
         <section id="tab-school" hidden>
@@ -189,6 +217,7 @@
             var td = document.createElement('td');
             if (c && typeof c === 'object') {
                 if (c.tag) { var sp = document.createElement('span'); sp.className = 'tag ' + c.tag; sp.textContent = c.t; td.appendChild(sp); }
+                else if (c.link) { var lb = document.createElement('button'); lb.type = 'button'; lb.className = 'linkish'; lb.textContent = c.t; lb.title = 'Show this order in Activity'; lb.addEventListener('click', c.link); td.appendChild(lb); }
                 else td.textContent = c.t;
                 if (c.cls) td.className = c.cls;
             } else td.textContent = c;
@@ -210,6 +239,63 @@
         var b = $('items-body'); clear(b);
         if (!data.items.length) emptyRow(b, 3, 'Nothing has sold yet.');
         data.items.forEach(function (i) { addRow(b, [i.name, { t: i.qty, cls: 'num' }, { t: kes(i.revenue), cls: 'num' }]); });
+        var refunds = (data.refunds || []).filter(function (r) { return !r.refunded; });
+        $('refund-box').hidden = !refunds.length;
+        var rb = $('refund-body'); clear(rb);
+        refunds.forEach(function (r) {
+            addRow(rb, [fmtTime(r.at), { t: r.orderId, link: function () { showActivityFor(r.orderId); } }, r.name, String(r.phone || ''), r.receipt || '', { t: kes(r.amount), cls: 'num' }]);
+        });
+    }
+
+    var logData = [];
+    var EVENT_NAMES = {
+        order_created: 'Order created', prompt_sent: 'M-Pesa prompt sent', prompt_blocked: 'Second prompt refused',
+        prompt_failed: 'Prompt could not be sent', callback_received: 'M-Pesa replied', callback_rejected: 'Reply refused (wrong key)',
+        callback_unmatched: 'Reply for unknown order', callback_unreadable: 'Unreadable reply', paid: 'Paid',
+        payment_failed: 'Payment failed', old_prompt_failed: 'Earlier prompt cancelled', amount_mismatch: 'Wrong amount paid',
+        extra_payment: 'Paid twice: refund', duplicate_ignored: 'Repeat ignored', receipt_added: 'Receipt number added',
+        ticket_created: 'Ticket created', ticket_emailed: 'Ticket emailed', receipt_emailed: 'Receipt emailed',
+        email_failed: 'Email failed', checkin: 'Checked in', checkin_refused: 'Check-in refused', students_uploaded: 'Students uploaded'
+    };
+    function eventName(t) { return EVENT_NAMES[t] || t; }
+    function fmtTime(iso) { return iso ? new Date(iso).toLocaleString('en-KE', { dateStyle: 'medium', timeStyle: 'medium' }) : ''; }
+    function filteredLog() {
+        var q = $('l-search').value.trim().toLowerCase();
+        if (!q) return logData;
+        return logData.filter(function (e) {
+            return (e.orderId + ' ' + e.type + ' ' + eventName(e.type) + ' ' + e.source + ' ' + e.detail).toLowerCase().indexOf(q) !== -1;
+        });
+    }
+    function renderLog() {
+        var list = filteredLog(), b = $('log-body'); clear(b);
+        if (!list.length) emptyRow(b, 5, 'No activity matches.');
+        list.slice(0, 1000).forEach(function (e) {
+            var bad = /failed|refused|mismatch|extra|unmatched|unreadable|rejected/.test(e.type);
+            addRow(b, [fmtTime(e.at), e.orderId ? { t: e.orderId, link: function () { showActivityFor(e.orderId); } } : '',
+                { t: eventName(e.type), tag: e.type === 'paid' ? 'paid' : bad ? 'failed' : '' }, e.source, { t: e.detail, cls: 'wrapcell' }]);
+        });
+        $('l-count').textContent = 'Showing ' + Math.min(list.length, 1000) + ' of ' + list.length + ' events.';
+        var q = $('l-search').value.trim();
+        if (/^ORD-[\w-]+$/i.test(q)) loadRaw(q); else $('raw-area').hidden = true;
+    }
+    function showActivityFor(orderId) {
+        $('l-search').value = orderId;
+        document.querySelector('nav [data-tab="activity"]').click();
+        renderLog();
+    }
+    function loadRaw(orderId) {
+        get('/admin/log?orderId=' + encodeURIComponent(orderId)).then(function (d) {
+            var list = $('raw-list'); clear(list);
+            var raws = d.events.filter(function (e) { return e.raw; });
+            $('raw-order').textContent = orderId;
+            $('raw-area').hidden = !raws.length;
+            raws.forEach(function (e) {
+                var p = document.createElement('p'); p.className = 'hint'; p.textContent = fmtTime(e.at) + ' · ' + eventName(e.type);
+                var pre = document.createElement('pre'); pre.className = 'raw';
+                try { pre.textContent = JSON.stringify(JSON.parse(e.raw), null, 2); } catch (x) { pre.textContent = e.raw; }
+                list.appendChild(p); list.appendChild(pre);
+            });
+        }).catch(function () { $('raw-area').hidden = true; });
     }
 
     function filteredOrders() {
@@ -221,10 +307,11 @@
     }
     function renderOrders() {
         var list = filteredOrders(), b = $('orders-body'); clear(b);
-        if (!list.length) emptyRow(b, 7, 'No orders match.');
+        if (!list.length) emptyRow(b, 8, 'No orders match.');
         list.forEach(function (o) {
             addRow(b, [o.date, o.name, o.phone, o.items, { t: kes(o.total), cls: 'num' },
-                { t: o.status === 'pending' ? 'waiting' : o.status, tag: o.status }, o.receipt]);
+                { t: o.extra ? 'paid twice' : (o.status === 'pending' ? 'waiting' : o.status), tag: o.extra ? 'failed' : o.status }, o.receipt,
+                { t: o.id, link: function () { showActivityFor(o.id); } }]);
         });
         $('o-count').textContent = 'Showing ' + list.length + ' of ' + data.total + ' orders' + (data.total > data.orders.length ? ' (latest ' + data.orders.length + ' loaded)' : '') + '.';
     }
@@ -259,9 +346,9 @@
 
     function load() {
         $('updated').textContent = 'Loading...';
-        return Promise.all([get('/admin/summary'), get('/reports/school')]).then(function (r) {
-            data = r[0]; school = r[1];
-            renderOverview(); renderOrders(); renderEvents(); renderSchool();
+        return Promise.all([get('/admin/summary'), get('/reports/school'), get('/admin/log')]).then(function (r) {
+            data = r[0]; school = r[1]; logData = r[2].events || [];
+            renderOverview(); renderOrders(); renderEvents(); renderSchool(); renderLog();
             $('updated').textContent = 'Updated ' + new Date().toLocaleTimeString('en-KE');
         });
     }
@@ -344,6 +431,13 @@
     }
     $('ci-one').addEventListener('click', function () { admit(1); });
     $('ci-all').addEventListener('click', function () { admit(ciTicket ? ciTicket.left : 1); });
+
+    $('l-search').addEventListener('input', renderLog);
+    $('l-csv').addEventListener('click', function () {
+        var rows = [['Time (ISO)', 'Order', 'Event', 'Event code', 'By', 'Details']];
+        filteredLog().forEach(function (e) { rows.push([e.at, e.orderId, eventName(e.type), e.type, e.source, e.detail]); });
+        download('activity-log.csv', rows);
+    });
 
     $('o-status').addEventListener('change', renderOrders);
     $('o-search').addEventListener('input', renderOrders);
