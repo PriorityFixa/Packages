@@ -88,8 +88,12 @@
                             <button type="button" class="btn btn-secondary btn-small" id="fees-full">Pay full balance</button>
                         </div>
                     </div>
+                    <div class="form-group full">
+                        <label for="fees-email">Email for your receipt (optional)</label>
+                        <input type="email" id="fees-email" autocomplete="email" placeholder="you@example.com">
+                    </div>
                     <div class="full">
-                        <p class="privacy-note full">We use your name and phone number only to process this payment and confirm it. See our <a href="privacy.html">privacy notice</a>.</p>
+                        <p class="privacy-note full">We use your name, phone number and email only to process this payment and send your receipt. See our <a href="privacy.html">privacy notice</a>.</p>
                     <button type="submit" class="btn btn-primary" id="fees-submit">Pay with M-Pesa</button>
                     </div>
                     <div class="pay-status full" id="fees-status" role="status" aria-live="polite" hidden></div>
@@ -121,8 +125,12 @@
                         <label for="give-amount">Amount (KES)</label>
                         <input type="number" id="give-amount" min="1" step="1" required>
                     </div>
+                    <div class="form-group full">
+                        <label for="give-email">Email for your receipt (optional)</label>
+                        <input type="email" id="give-email" autocomplete="email" placeholder="you@example.com">
+                    </div>
                     <div class="full">
-                        <p class="privacy-note full">We use your name and phone number only to process this payment and confirm it. See our <a href="privacy.html">privacy notice</a>.</p>
+                        <p class="privacy-note full">We use your name, phone number and email only to process this payment and send your receipt. See our <a href="privacy.html">privacy notice</a>.</p>
                     <button type="submit" class="btn btn-primary" id="give-submit">Give with M-Pesa</button>
                     </div>
                     <div class="pay-status full" id="give-status" role="status" aria-live="polite" hidden></div>
