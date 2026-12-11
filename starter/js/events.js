@@ -25,7 +25,7 @@ const EVENTS = [
         lat: -1.2606,
         lng: 36.8066,
         isOnline: false,
-        image: "https://picsum.photos/seed/summit/600/400",
+        image: "https://images.pexels.com/photos/29708266/pexels-photo-29708266.jpeg?auto=compress&cs=tinysrgb&w=600&h=400&fit=crop",
         tickets: [
             { id: "early", name: "Early bird", price: 10, capacity: 50, sold: 50, note: "First 50 tickets" },
             { id: "standard", name: "Standard", price: 10, capacity: 200, sold: 143, note: "Full access" },
@@ -43,7 +43,7 @@ const EVENTS = [
         lat: null,
         lng: null,
         isOnline: true,
-        image: "https://picsum.photos/seed/workshop/600/400",
+        image: "https://images.pexels.com/photos/8872475/pexels-photo-8872475.jpeg?auto=compress&cs=tinysrgb&w=600&h=400&fit=crop",
         tickets: [
             { id: "rsvp", name: "Free RSVP", price: 0, capacity: 100, sold: 61, note: "Join online" }
         ]
@@ -59,7 +59,7 @@ const EVENTS = [
         lat: -0.7167,
         lng: 36.4333,
         isOnline: false,
-        image: "https://picsum.photos/seed/retreat/600/400",
+        image: "https://images.pexels.com/photos/7551458/pexels-photo-7551458.jpeg?auto=compress&cs=tinysrgb&w=600&h=400&fit=crop",
         tickets: [
             { id: "single", name: "Single seat", price: 10, capacity: 40, sold: 31, note: "One person" },
             { id: "team", name: "Team of five", price: 10, capacity: 8, sold: 3, note: "Five people, one booking" }
@@ -79,7 +79,7 @@ const EVENTS = [
         lng: 36.8066,
         isOnline: false,
         price: 10,
-        image: "https://picsum.photos/seed/summit2026/600/400"
+        image: "https://images.pexels.com/photos/29708258/pexels-photo-29708258.jpeg?auto=compress&cs=tinysrgb&w=600&h=400&fit=crop"
     },
 
     {
@@ -93,7 +93,7 @@ const EVENTS = [
         lng: null,
         isOnline: true,
         price: 0,
-        image: "https://picsum.photos/seed/workshop2026/600/400"
+        image: "https://images.pexels.com/photos/8872482/pexels-photo-8872482.jpeg?auto=compress&cs=tinysrgb&w=600&h=400&fit=crop"
     },
 
     {
@@ -107,7 +107,7 @@ const EVENTS = [
         lng: 36.4333,
         isOnline: false,
         price: 10,
-        image: "https://picsum.photos/seed/retreat2026/600/400"
+        image: "https://images.pexels.com/photos/7551392/pexels-photo-7551392.jpeg?auto=compress&cs=tinysrgb&w=600&h=400&fit=crop"
     }
 
 ];
