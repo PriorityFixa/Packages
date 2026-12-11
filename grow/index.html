@@ -3,96 +3,213 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Events and tickets | Amani Wanjiru</title>
-    <meta name="description" content="Upcoming events and trainings by Amani Wanjiru in Nairobi. Choose a ticket and pay by M-Pesa.">
+    <title>Amani Wanjiru — Speaker & Executive Coach</title>
+    <meta name="description" content="Book Amani Wanjiru for coaching, courses, workshops and keynotes in Nairobi. Pay by M-Pesa.">
+
+    <!-- Basic SEO -->
+    <meta property="og:title" content="Amani Wanjiru — Speaker & Executive Coach">
+    <meta property="og:description" content="Speaking, coaching & workshops in Nairobi, Kenya.">
+    <meta property="og:type" content="website">
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+
     <link rel="stylesheet" href="css/style.css">
 
     <script src="config/business.js"></script>
     <script src="config/branding.js"></script>
-    <script src="js/cart.js"></script>
+    <script src="js/products.js"></script>
     <script src="js/events.js"></script>
+    <script src="js/cart.js"></script>
+    <script src="js/storefront.js"></script>
+    <script src="js/checkout.js"></script>
     <script src="js/site.js"></script>
     <script src="js/whatsapp.js"></script>
+    <script src="js/starter.js"></script>
 </head>
 <body>
 
     <header class="site-header">
-        <a href="index.html" class="brand">
+        <a href="#top" class="brand">
             <span id="business-name">Amani Wanjiru</span>
         </a>
         <nav class="main-nav">
             <a href="../index.html">&larr; All options</a>
-            <a href="index.html#upcoming">Events</a>
-            <a href="cart.html">Cart <span id="cart-count">0</span></a>
-            <a href="https://wa.me/254739685458" class="btn add-to-cart">WhatsApp</a>
+            <a href="#about">About</a>
+            <a href="#shop">Shop</a>
+            <a href="#events">Events</a>
+            <a href="#contact">Contact</a>
+            <a href="#checkout">Cart <span id="cart-count">0</span></a>
+            <a id="nav-whatsapp" href="https://wa.me/254739685458" class="btn add-to-cart">WhatsApp</a>
         </nav>
     </header>
 
-    <main>
+    <main id="top">
 
         <section class="hero">
             <div class="hero-content">
-                <h1>Upcoming events and trainings</h1>
+                <h1>Helping leaders find their voice</h1>
                 <p class="hero-sub">
-                    Choose your ticket, pay by M-Pesa, and see your confirmation as soon
-                    as the payment goes through.
+                    Speaker and executive coach based in Nairobi, working with teams
+                    on communication, trust, and leading through change.
                 </p>
                 <div class="hero-actions">
-                    <a href="#upcoming" class="btn add-to-cart">See upcoming events</a>
-                    <a href="#past" class="btn btn-secondary">Past events</a>
+                    <a href="#shop" class="btn add-to-cart">Book a session</a>
+                    <a href="#events" class="btn btn-secondary">See events</a>
+                    <a id="hero-whatsapp" href="https://wa.me/254739685458" class="btn btn-secondary">Chat on WhatsApp</a>
                 </div>
             </div>
             <div class="hero-media">
-                <img src="https://picsum.photos/seed/heroamani/800/1000" alt="Speaker on stage at a conference">
+                <img src="https://picsum.photos/seed/heroamani/800/1000" alt="Speaking on stage at a conference">
             </div>
         </section>
 
-        <section class="onepage-section onepage-section-alt" id="upcoming">
-            <h2>Upcoming events</h2>
-            <div id="upcoming-events-list" class="event-grid"></div>
+        <section class="onepage-section" id="about">
+            <h2>About</h2>
+            <p>
+                Over the past ten years, Amani has worked with corporate teams, NGOs,
+                and universities across East Africa — helping leaders communicate with
+                more clarity, build trust in their teams, and speak confidently under
+                pressure. Sessions are practical, direct, and grounded in real stories,
+                not theory.
+            </p>
+            <div class="topic-list" aria-label="Speaking topics">
+                <span>Communication</span>
+                <span>Trust in teams</span>
+                <span>Leading through change</span>
+            </div>
+            <div class="social-row">
+                <a href="https://instagram.com/">Instagram</a>
+                <a href="https://linkedin.com/">LinkedIn</a>
+                <a href="https://youtube.com/">YouTube</a>
+            </div>
         </section>
 
-        <section class="onepage-section" id="how-tickets-work">
-            <h2>How tickets work</h2>
+        <section class="onepage-section onepage-section-alt" id="shop">
+            <h2>Sessions, courses &amp; bookings</h2>
+            <p>Add what you need, then pay with M-Pesa in the order section below.</p>
+            <div id="product-grid" class="product-grid"></div>
+        </section>
+
+        <section class="onepage-section" id="events">
+            <h2>Upcoming events</h2>
+            <p>Choose a ticket type and pay for it on this page.</p>
+            <div id="upcoming-events-list" class="event-grid"></div>
+
+            <h2 class="sub-heading">Past events</h2>
+            <div id="past-events-list" class="event-grid"></div>
+        </section>
+
+        <section class="onepage-section onepage-section-alt" id="checkout">
+            <h2>Your order</h2>
+
+            <div id="cart-page" class="cart-page"></div>
+
+            <div class="checkout-details">
+
+                <h3 id="checkout-heading">Pay with M-Pesa</h3>
+
+                <form id="checkout-form">
+
+                    <div class="form-group">
+                        <label for="customer-name">Full name</label>
+                        <input type="text" id="customer-name" name="customerName" autocomplete="name" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="customer-phone">M-Pesa phone number</label>
+                        <input type="tel" id="customer-phone" name="customerPhone" placeholder="07XXXXXXXX" autocomplete="tel" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="customer-email">Email address</label>
+                        <input type="email" id="customer-email" name="customerEmail" autocomplete="email" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="customer-location">Notes or delivery details (optional)</label>
+                        <textarea id="customer-location" name="customerLocation" rows="3"></textarea>
+                    </div>
+
+                    <p class="privacy-note">We use your name and phone number only to process this payment and confirm it. See our <a href="privacy.html">privacy notice</a>.</p>
+
+                    <button type="submit" class="btn add-to-cart">Continue to payment</button>
+
+                </form>
+
+            </div>
+        </section>
+
+        <section class="onepage-section" id="how-payments-work">
+            <h2>How payments work</h2>
 
             <!-- EDIT: make sure each point matches how you actually set things up. -->
             <div class="trust-list">
                 <div>
-                    <h3>Choose a ticket</h3>
-                    <p>Pick the ticket type and how many you need. Seats left are shown for each type.</p>
+                    <h3>One checkout for everything</h3>
+                    <p>Sessions, courses, downloads, books, event tickets and booking deposits all use the same M-Pesa payment on this page.</p>
                 </div>
                 <div>
-                    <h3>Pay by M-Pesa</h3>
-                    <p>A prompt goes to your phone. Payments go straight to the organiser's own account, not through PriorityFixa.</p>
+                    <h3>Money goes to the speaker</h3>
+                    <p>Payments go straight to the speaker's own M-Pesa Paybill, Till or Paystack account. PriorityFixa never holds the money.</p>
                 </div>
                 <div>
-                    <h3>Get confirmed</h3>
+                    <h3>You see the result</h3>
                     <p>Your M-Pesa receipt number appears as soon as the payment goes through. If it fails, you can try again.</p>
                 </div>
             </div>
         </section>
 
-        <section class="onepage-section onepage-section-alt" id="past">
-            <h2>Past events</h2>
-            <div id="past-events-list" class="event-grid"></div>
+        <section class="onepage-section onepage-section-alt" id="gallery">
+            <h2>Gallery</h2>
+            <div class="gallery-grid">
+                <figure class="gallery-item">
+                    <img src="https://picsum.photos/seed/gallery1/700/900" alt="Opening keynote" loading="lazy">
+                    <figcaption>Opening keynote, Leadership Summit</figcaption>
+                </figure>
+                <figure class="gallery-item">
+                    <img src="https://picsum.photos/seed/gallery2/900/700" alt="Workshop session" loading="lazy">
+                    <figcaption>Workshop breakout session</figcaption>
+                </figure>
+                <figure class="gallery-item">
+                    <img src="https://picsum.photos/seed/gallery3/900/600" alt="Q&A with attendees" loading="lazy">
+                    <figcaption>Q&amp;A with attendees</figcaption>
+                </figure>
+            </div>
         </section>
 
-        <section class="onepage-section" id="faq">
+        <section class="onepage-section" id="location">
+            <h2>Based in Nairobi</h2>
+            <p>Available for talks and workshops across Kenya and East Africa.</p>
+            <iframe
+                class="map-embed"
+                loading="lazy"
+                title="Location map"
+                src="https://www.openstreetmap.org/export/embed.html?bbox=36.79%2C-1.30%2C36.83%2C-1.26&marker=-1.2833%2C36.8167"
+            ></iframe>
+        </section>
+
+        <section class="onepage-section onepage-section-alt" id="faq">
             <h2>Questions</h2>
 
-            <!-- EDIT: set your own refund policy. -->
+            <!-- EDIT: replace with your real process and refund policy. -->
             <div class="faq">
                 <details>
                     <summary>How do I pay?</summary>
-                    <p>Choose a ticket and continue to payment. A prompt appears on your phone: enter your M-Pesa PIN to finish.</p>
+                    <p>Add what you want, then enter your phone number in the order section. A prompt appears on your phone: enter your M-Pesa PIN to finish.</p>
+                </details>
+                <details>
+                    <summary>What happens after I buy a session or course?</summary>
+                    <p>Once your payment is confirmed, we message you on WhatsApp or email to book your session or share your course access.</p>
                 </details>
                 <details>
                     <summary>What if my payment fails?</summary>
-                    <p>You can try again from the same page. A ticket is only confirmed once the payment goes through.</p>
+                    <p>You can try again from the same page. Nothing is confirmed until the payment goes through.</p>
+                </details>
+                <details>
+                    <summary>Can I book Amani to speak at my event?</summary>
+                    <p>Yes. Pay the keynote booking deposit above to hold a date, or send an enquiry below with your date and audience size.</p>
                 </details>
                 <details>
                     <summary>Can I get a refund?</summary>
@@ -101,9 +218,48 @@
             </div>
         </section>
 
-        <section class="onepage-section onepage-section-alt" id="enquiry">
-            <h2>Have a question first?</h2>
-            <p>Send an enquiry and get a reply within one business day.</p>
+        <section class="onepage-section ai-section" id="ai-assistant">
+            <h2>Ask Amani's AI Assistant</h2>
+            <p>
+                Have a question about Amani's speaking, coaching or workshops?
+                Ask below.
+            </p>
+
+            <div class="ai-chat">
+
+                <div id="ai-messages" class="ai-messages">
+                    <div class="ai-message ai-bot">
+                        Hi! I'm Amani's AI Assistant. How can I help you today?
+                    </div>
+                </div>
+
+                <form id="ai-chat-form" class="ai-form">
+                    <input
+                        type="text"
+                        id="ai-question"
+                        placeholder="Ask a question..."
+                        autocomplete="off"
+                        aria-label="Your question"
+                        required
+                    >
+                    <button type="submit" class="btn add-to-cart">Ask AI</button>
+                </form>
+
+                <a
+                    href="https://wa.me/254739685458"
+                    target="_blank"
+                    rel="noopener"
+                    class="btn btn-secondary"
+                >
+                    Prefer WhatsApp? Chat with Amani
+                </a>
+
+            </div>
+        </section>
+
+        <section class="onepage-section onepage-section-alt" id="contact">
+            <h2>Get in touch</h2>
+            <p>Send an enquiry and expect a reply within one business day.</p>
 
             <form id="enquiry-form" class="checkout-form-container">
 
@@ -123,8 +279,19 @@
                 </div>
 
                 <div class="form-group full">
+                    <label for="enquiry-topic">What is it about?</label>
+                    <select id="enquiry-topic">
+                        <option value="">Choose one</option>
+                        <option>Keynote or speaking engagement</option>
+                        <option>Team workshop</option>
+                        <option>1:1 coaching</option>
+                        <option>Something else</option>
+                    </select>
+                </div>
+
+                <div class="form-group full">
                     <label for="enquiry-message">Message</label>
-                    <textarea id="enquiry-message" rows="4"></textarea>
+                    <textarea id="enquiry-message" rows="4" placeholder="Tell us a bit about what you need"></textarea>
                 </div>
 
                 <div class="form-footer full">
@@ -140,9 +307,22 @@
     <footer class="site-footer">
         <p><span id="footer-business-name">Amani Wanjiru</span></p>
         <p>Speaking, coaching &amp; workshops · Nairobi, Kenya</p>
+        <p><a href="privacy.html">Privacy</a></p>
     </footer>
 
-    <a href="https://wa.me/254739685458" class="whatsapp-float" aria-label="Chat on WhatsApp" title="Chat on WhatsApp">💬</a>
+    <dialog id="event-dialog" class="event-dialog" aria-label="Event details">
+        <button type="button" class="dialog-close" data-close-dialog aria-label="Close">&times;</button>
+        <div id="event-dialog-body"></div>
+    </dialog>
 
+    <a
+        id="whatsapp-float"
+        href="https://wa.me/254739685458"
+        class="whatsapp-float"
+        aria-label="Chat on WhatsApp"
+        title="Chat on WhatsApp"
+    >💬</a>
+
+    <script src="js/assistant.js"></script>
 </body>
 </html>
