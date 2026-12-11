@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex, nofollow">
+    <title>Owner dashboard | PriorityFixa</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #fff; --surface: #f3f5f6; --ink: #1a1f24; --muted: #5b646d; --line: #dce1e5;
+            --accent: #1f4e5f; --accent-dark: #163a47; --ok: #2f7d4f; --bad: #b5483b;
+            --font: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+            --width: 1100px; --gutter: max(16px, calc((100% - var(--width)) / 2)); --radius: 6px;
+        }
+        *, *::before, *::after { box-sizing: border-box; }
+        body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.5 var(--font); -webkit-font-smoothing: antialiased; }
+        h1, h2, h3, p { margin: 0; }
+        [hidden] { display: none !important; }
+        :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+        header { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 56px; padding: 0 var(--gutter); border-bottom: 1px solid var(--line); }
+        header strong { font-weight: 600; }
+        main { padding: 20px var(--gutter) 40px; }
+        .btn { display: inline-flex; align-items: center; justify-content: center; min-height: 40px; padding: 8px 16px; border: 1px solid var(--line); border-radius: var(--radius); background: transparent; color: var(--ink); font: inherit; font-size: 14px; font-weight: 500; cursor: pointer; }
+        .btn:hover { border-color: var(--ink); }
+        .btn-primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+        .btn-primary:hover { background: var(--accent-dark); border-color: var(--accent-dark); }
+        .btn-small { min-height: 34px; padding: 4px 12px; }
+        .btn:disabled { opacity: .6; cursor: not-allowed; }
+        .panel { max-width: 420px; padding: 16px; border: 1px solid var(--line); border-radius: var(--radius); }
+        .field { display: flex; flex-direction: column; gap: 4px; margin-bottom: 12px; }
+        .field label { font-size: 14px; font-weight: 500; }
+        input, select { padding: 9px 12px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--bg); color: var(--ink); font: inherit; font-size: 15px; }
+        input:focus, select:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px rgba(31,78,95,.15); }
+        .hint { font-size: 13px; color: var(--muted); }
+        .error { color: var(--bad); }
+        nav[role=tablist] { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 16px; border-bottom: 1px solid var(--line); }
+        nav button { padding: 10px 14px; border: 0; border-bottom: 2px solid transparent; background: none; color: var(--muted); font: inherit; font-size: 15px; cursor: pointer; }
+        nav button[aria-selected=true] { color: var(--ink); border-bottom-color: var(--accent); font-weight: 500; }
+        .tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 20px; }
+        .tile { padding: 12px 14px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); }
+        .tile span { display: block; font-size: 13px; color: var(--muted); }
+        .tile strong { font-size: 22px; font-weight: 600; }
+        .head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; margin: 20px 0 8px; }
+        .head:first-child { margin-top: 0; }
+        .head h2 { font-size: 17px; font-weight: 600; }
+        .tools { display: flex; flex-wrap: wrap; gap: 8px; }
+        .wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: var(--radius); }
+        table { width: 100%; border-collapse: collapse; font-size: 14px; }
+        th, td { padding: 8px 12px; border-bottom: 1px solid var(--line); text-align: left; white-space: nowrap; }
+        th { background: var(--surface); color: var(--muted); font-weight: 500; }
+        tr:last-child td { border-bottom: 0; }
+        .num { text-align: right; }
+        .total td { font-weight: 600; }
+        .tag { padding: 1px 8px; border-radius: 999px; font-size: 12px; background: var(--surface); }
+        .tag.paid { background: #eef7f1; color: #1f5a37; } .tag.failed { background: #fbf0ee; color: #7d2f26; }
+        @media (max-width: 760px) { .tiles { grid-template-columns: repeat(2, 1fr); } }
+    </style>
+</head>
+<body>
+<header>
+    <strong>Owner dashboard</strong>
+    <button class="btn btn-small" id="signout" hidden>Sign out</button>
+</header>
+
+<main>
+    <form class="panel" id="login">
+        <div class="field">
+            <label for="code">Access code</label>
+            <input type="password" id="code" autocomplete="off" required>
+        </div>
+        <button class="btn btn-primary" type="submit" id="login-btn">Open dashboard</button>
+        <p class="hint" id="login-msg" role="status" style="margin-top:10px">Private. Only the business owner has this code.</p>
+    </form>
+
+    <div id="app" hidden>
+        <nav role="tablist">
+            <button role="tab" data-tab="overview" aria-selected="true">Overview</button>
+            <button role="tab" data-tab="orders" aria-selected="false">Orders</button>
+            <button role="tab" data-tab="events" aria-selected="false">Events</button>
+            <button role="tab" data-tab="school" aria-selected="false">School and giving</button>
+        </nav>
+
+        <section id="tab-overview">
+            <div class="tiles">
+                <div class="tile"><span>Money received</span><strong id="t-revenue"></strong></div>
+                <div class="tile"><span>Paid orders</span><strong id="t-paid"></strong></div>
+                <div class="tile"><span>Waiting for payment</span><strong id="t-pending"></strong></div>
+                <div class="tile"><span>Failed</span><strong id="t-failed"></strong></div>
+            </div>
+            <div class="head"><h2>What has sold</h2></div>
+            <div class="wrap"><table><thead><tr><th>Item</th><th class="num">Sold</th><th class="num">Received</th></tr></thead><tbody id="items-body"></tbody></table></div>
+        </section>
+
+        <section id="tab-orders" hidden>
+            <div class="head">
+                <h2>Orders</h2>
+                <div class="tools">
+                    <select id="o-status" aria-label="Filter by status">
+                        <option value="">All</option><option value="paid">Paid</option><option value="pending">Waiting</option><option value="failed">Failed</option>
+                    </select>
+                    <input type="search" id="o-search" placeholder="Search name, phone, item" aria-label="Search orders">
+                    <button class="btn btn-small" id="o-csv">Download CSV</button>
+                </div>
+            </div>
+            <div class="wrap"><table><thead><tr><th>Date</th><th>Customer</th><th>Phone</th><th>Items</th><th class="num">Total</th><th>Status</th><th>Receipt</th></tr></thead><tbody id="orders-body"></tbody></table></div>
+            <p class="hint" style="margin-top:8px" id="o-count"></p>
+        </section>
+
+        <section id="tab-events" hidden>
+            <div class="head"><h2>Tickets and seats</h2></div>
+            <div class="wrap"><table><thead><tr><th>Ticket</th><th class="num">Price</th><th class="num">Seats</th><th class="num">Sold</th><th class="num">Left</th></tr></thead><tbody id="tickets-body"></tbody></table></div>
+            <div class="head"><h2>Attendees</h2><button class="btn btn-small" id="a-csv">Download CSV</button></div>
+            <div class="wrap"><table><thead><tr><th>Ticket</th><th>Name</th><th>Phone</th><th>Email</th><th class="num">Qty</th><th>Receipt</th></tr></thead><tbody id="attendees-body"></tbody></table></div>
+        </section>
+
+        <section id="tab-school" hidden>
+            <div class="head"><h2>Totals</h2></div>
+            <div class="wrap"><table><thead><tr><th>Category</th><th class="num">Collected</th></tr></thead><tbody id="s-summary"></tbody></table></div>
+            <div class="head"><h2>Payments</h2><button class="btn btn-small" id="s-pay-csv">Download CSV</button></div>
+            <div class="wrap"><table><thead><tr><th>Date</th><th>Paid by</th><th>Category</th><th>Details</th><th>Receipt</th><th class="num">Amount</th></tr></thead><tbody id="s-payments"></tbody></table></div>
+            <div class="head"><h2>Fees still owed</h2><button class="btn btn-small" id="s-owed-csv">Download CSV</button></div>
+            <div class="wrap"><table><thead><tr><th>Admission no.</th><th>Student</th><th>Class</th><th class="num">Fee</th><th class="num">Paid</th><th class="num">Balance</th></tr></thead><tbody id="s-owed"></tbody></table></div>
+        </section>
+
+        <p class="hint" style="margin-top:20px"><button class="btn btn-small" id="refresh">Refresh</button> <span id="updated"></span></p>
+    </div>
+</main>
+
+<script>
+(function () {
+    'use strict';
+    var API_URL = 'https://priorityfixa-income-api.priorityfixa.workers.dev';
+    var token = null, data = null, school = null;
+
+    function $(id) { return document.getElementById(id); }
+    function kes(n) { return 'KES ' + Number(n || 0).toLocaleString('en-KE'); }
+    function clear(el) { while (el.firstChild) el.removeChild(el.firstChild); }
+
+    function get(path) {
+        return fetch(API_URL + path, { headers: { 'Authorization': 'Bearer ' + token } }).then(function (res) {
+            return res.json().then(function (d) {
+                if (!res.ok || d.success === false) throw new Error(d.error || 'Something went wrong.');
+                return d;
+            });
+        });
+    }
+
+    // cells: array of strings, or {t: text, cls: class}
+    function addRow(tbody, cells, rowCls) {
+        var tr = document.createElement('tr');
+        if (rowCls) tr.className = rowCls;
+        cells.forEach(function (c) {
+            var td = document.createElement('td');
+            if (c && typeof c === 'object') {
+                if (c.tag) { var sp = document.createElement('span'); sp.className = 'tag ' + c.tag; sp.textContent = c.t; td.appendChild(sp); }
+                else td.textContent = c.t;
+                if (c.cls) td.className = c.cls;
+            } else td.textContent = c;
+            tr.appendChild(td);
+        });
+        tbody.appendChild(tr);
+    }
+    function emptyRow(tbody, cols, text) {
+        var tr = document.createElement('tr'), td = document.createElement('td');
+        td.colSpan = cols; td.textContent = text; tr.appendChild(td); tbody.appendChild(tr);
+    }
+
+    /* ---------- render ---------- */
+    function renderOverview() {
+        $('t-revenue').textContent = kes(data.revenue);
+        $('t-paid').textContent = data.counts.paid;
+        $('t-pending').textContent = data.counts.pending;
+        $('t-failed').textContent = data.counts.failed;
+        var b = $('items-body'); clear(b);
+        if (!data.items.length) emptyRow(b, 3, 'Nothing has sold yet.');
+        data.items.forEach(function (i) { addRow(b, [i.name, { t: i.qty, cls: 'num' }, { t: kes(i.revenue), cls: 'num' }]); });
+    }
+
+    function filteredOrders() {
+        var st = $('o-status').value, q = $('o-search').value.trim().toLowerCase();
+        return data.orders.filter(function (o) {
+            if (st && o.status !== st) return false;
+            return !q || (o.name + ' ' + o.phone + ' ' + o.email + ' ' + o.items + ' ' + o.receipt).toLowerCase().indexOf(q) !== -1;
+        });
+    }
+    function renderOrders() {
+        var list = filteredOrders(), b = $('orders-body'); clear(b);
+        if (!list.length) emptyRow(b, 7, 'No orders match.');
+        list.forEach(function (o) {
+            addRow(b, [o.date, o.name, o.phone, o.items, { t: kes(o.total), cls: 'num' },
+                { t: o.status === 'pending' ? 'waiting' : o.status, tag: o.status }, o.receipt]);
+        });
+        $('o-count').textContent = 'Showing ' + list.length + ' of ' + data.total + ' orders' + (data.total > data.orders.length ? ' (latest ' + data.orders.length + ' loaded)' : '') + '.';
+    }
+
+    function renderEvents() {
+        var t = $('tickets-body'); clear(t);
+        data.tickets.forEach(function (k) {
+            addRow(t, [k.name, { t: kes(k.price), cls: 'num' }, { t: k.capacity, cls: 'num' }, { t: k.sold, cls: 'num' }, { t: k.left === 0 ? 'Sold out' : k.left, cls: 'num' }]);
+        });
+        var a = $('attendees-body'); clear(a);
+        if (!data.attendees.length) emptyRow(a, 6, 'No paid tickets yet.');
+        data.attendees.forEach(function (p) {
+            addRow(a, [p.ticket, p.name, p.phone, p.email, { t: p.quantity, cls: 'num' }, p.receipt]);
+        });
+    }
+
+    function renderSchool() {
+        var s = school.summary, sb = $('s-summary'); clear(sb);
+        addRow(sb, ['School fees collected', { t: kes(s.feesTotal), cls: 'num' }]);
+        Object.keys(s.byFund).forEach(function (f) { addRow(sb, [f, { t: kes(s.byFund[f]), cls: 'num' }]); });
+        addRow(sb, ['Total collected', { t: kes(s.feesTotal + s.givingTotal), cls: 'num' }], 'total');
+        addRow(sb, ['Fees still owed', { t: kes(s.owed), cls: 'num' }]);
+        var p = $('s-payments'); clear(p);
+        if (!school.payments.length) emptyRow(p, 6, 'No confirmed payments yet.');
+        school.payments.forEach(function (r) { addRow(p, [r.date, r.by, r.category, r.detail, r.receipt, { t: kes(r.amount), cls: 'num' }]); });
+        var o = $('s-owed'); clear(o);
+        if (!school.outstanding.length) emptyRow(o, 6, 'Nobody owes fees.');
+        school.outstanding.forEach(function (r) {
+            addRow(o, [r.adm, r.name, r.grade, { t: kes(r.fee), cls: 'num' }, { t: kes(r.paid), cls: 'num' }, { t: kes(r.balance), cls: 'num' }]);
+        });
+    }
+
+    function load() {
+        $('updated').textContent = 'Loading...';
+        return Promise.all([get('/admin/summary'), get('/reports/school')]).then(function (r) {
+            data = r[0]; school = r[1];
+            renderOverview(); renderOrders(); renderEvents(); renderSchool();
+            $('updated').textContent = 'Updated ' + new Date().toLocaleTimeString('en-KE');
+        });
+    }
+
+    /* ---------- CSV ---------- */
+    function csvCell(v) {
+        var s = String(v == null ? '' : v);
+        if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;
+        return '"' + s.replace(/"/g, '""') + '"';
+    }
+    function download(name, rows) {
+        var csv = rows.map(function (r) { return r.map(csvCell).join(','); }).join('\r\n');
+        var url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+        var a = document.createElement('a'); a.href = url; a.download = name;
+        document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+    }
+
+    /* ---------- events ---------- */
+    $('login').addEventListener('submit', function (e) {
+        e.preventDefault();
+        token = $('code').value;
+        $('login-btn').disabled = true;
+        $('login-msg').className = 'hint'; $('login-msg').textContent = 'Opening...';
+        load().then(function () {
+            $('login').hidden = true; $('app').hidden = false; $('signout').hidden = false;
+        }).catch(function (err) {
+            token = null;
+            $('login-msg').className = 'hint error';
+            $('login-msg').textContent = err.message === 'Not allowed.' ? 'That access code is not right.' : err.message;
+        }).then(function () { $('login-btn').disabled = false; });
+    });
+    $('signout').addEventListener('click', function () {
+        token = null; data = null; school = null; $('code').value = '';
+        $('app').hidden = true; $('login').hidden = false; $('signout').hidden = true;
+        $('login-msg').className = 'hint'; $('login-msg').textContent = 'Signed out.';
+    });
+    $('refresh').addEventListener('click', function () { load().catch(function (e) { $('updated').textContent = e.message; }); });
+
+    document.querySelectorAll('nav [data-tab]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+            document.querySelectorAll('nav [data-tab]').forEach(function (b) {
+                var on = b === btn;
+                b.setAttribute('aria-selected', on ? 'true' : 'false');
+                $('tab-' + b.getAttribute('data-tab')).hidden = !on;
+            });
+        });
+    });
+
+    $('o-status').addEventListener('change', renderOrders);
+    $('o-search').addEventListener('input', renderOrders);
+
+    $('o-csv').addEventListener('click', function () {
+        var rows = [['Date', 'Customer', 'Phone', 'Email', 'Items', 'Total (KES)', 'Status', 'Receipt', 'Order']];
+        filteredOrders().forEach(function (o) { rows.push([o.date, o.name, o.phone, o.email, o.items, o.total, o.status, o.receipt, o.id]); });
+        download('orders.csv', rows);
+    });
+    $('a-csv').addEventListener('click', function () {
+        var rows = [['Ticket', 'Name', 'Phone', 'Email', 'Quantity', 'Receipt', 'Date']];
+        data.attendees.forEach(function (p) { rows.push([p.ticket, p.name, p.phone, p.email, p.quantity, p.receipt, p.date]); });
+        download('attendees.csv', rows);
+    });
+    $('s-pay-csv').addEventListener('click', function () {
+        var rows = [['Date', 'Paid by', 'Category', 'Details', 'Receipt', 'Amount (KES)']];
+        school.payments.forEach(function (r) { rows.push([r.date, r.by, r.category, r.detail, r.receipt, r.amount]); });
+        download('school-payments.csv', rows);
+    });
+    $('s-owed-csv').addEventListener('click', function () {
+        var rows = [['Admission no.', 'Student', 'Class', 'Fee (KES)', 'Paid (KES)', 'Balance (KES)']];
+        school.outstanding.forEach(function (r) { rows.push([r.adm, r.name, r.grade, r.fee, r.paid, r.balance]); });
+        download('fees-owed.csv', rows);
+    });
+})();
+</script>
+</body>
+</html>
