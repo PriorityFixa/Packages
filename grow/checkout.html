@@ -7,8 +7,7 @@
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="css/style.css">
 
     <script src="config/business.js"></script>
@@ -25,10 +24,10 @@
             <span id="business-name">Amani Wanjiru</span>
         </a>
         <nav class="main-nav">
-            <a href="index.html">Home</a>
-            <a href="catalogue.html">Catalogue</a>
+            <a href="../index.html">&larr; All options</a>
+            <a href="index.html#upcoming">Events</a>
             <a href="cart.html">Cart <span id="cart-count">0</span></a>
-            <a href="https://wa.me/254712345678" class="btn add-to-cart" style="padding:0.5rem 1rem;">WhatsApp</a>
+            <a href="https://wa.me/254739685458" class="btn add-to-cart">WhatsApp</a>
         </nav>
     </header>
 
@@ -36,36 +35,36 @@
 
         <section class="page-header">
             <h1>Complete your order</h1>
-            <p>Enter your details and review your order before payment.</p>
+            <p>Check your details and review your tickets before paying.</p>
         </section>
 
         <section class="section">
             <div class="checkout-grid">
 
-                <div class="checkout-form-container">
+                <div class="checkout-details">
 
-                    <h2>Customer details</h2>
+                    <h2>Your details</h2>
 
                     <form id="checkout-form">
 
                         <div class="form-group">
                             <label for="customer-name">Full name</label>
-                            <input type="text" id="customer-name" name="customerName" required>
+                            <input type="text" id="customer-name" name="customerName" autocomplete="name" required>
                         </div>
 
                         <div class="form-group">
-                            <label for="customer-phone">Phone number</label>
-                            <input type="tel" id="customer-phone" name="customerPhone" placeholder="07XXXXXXXX" required>
+                            <label for="customer-phone">M-Pesa phone number</label>
+                            <input type="tel" id="customer-phone" name="customerPhone" placeholder="07XXXXXXXX" autocomplete="tel" required>
                         </div>
 
                         <div class="form-group">
                             <label for="customer-email">Email address</label>
-                            <input type="email" id="customer-email" name="customerEmail" required>
+                            <input type="email" id="customer-email" name="customerEmail" autocomplete="email" required>
                         </div>
 
                         <div class="form-group">
-                            <label for="customer-location">Location / delivery details</label>
-                            <textarea id="customer-location" name="customerLocation" rows="4"></textarea>
+                            <label for="customer-location">Notes for the organiser (optional)</label>
+                            <textarea id="customer-location" name="customerLocation" rows="3"></textarea>
                         </div>
 
                         <button type="submit" class="btn add-to-cart">Continue to payment</button>
@@ -85,6 +84,22 @@
         <p><span id="footer-business-name">Amani Wanjiru</span></p>
         <p>Speaking, coaching &amp; workshops · Nairobi, Kenya</p>
     </footer>
+
+    <script>
+        // Fill in the details already typed on the event page.
+        (function () {
+            try {
+                var raw = sessionStorage.getItem("priorityfixa_attendee");
+                if (!raw) return;
+                var attendee = JSON.parse(raw);
+                [["customer-name", "name"], ["customer-phone", "phone"], ["customer-email", "email"]]
+                    .forEach(function (pair) {
+                        var el = document.getElementById(pair[0]);
+                        if (el && attendee[pair[1]]) el.value = attendee[pair[1]];
+                    });
+            } catch (error) {}
+        })();
+    </script>
 
 </body>
 </html>
