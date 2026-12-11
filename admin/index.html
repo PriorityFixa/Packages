@@ -35,6 +35,10 @@
         input, select { padding: 9px 12px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--bg); color: var(--ink); font: inherit; font-size: 15px; }
         input:focus, select:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px rgba(31,78,95,.15); }
         .hint { font-size: 13px; color: var(--muted); }
+        .checkin { max-width: 560px; margin-bottom: 8px; }
+        .checkin label { display: block; font-size: 14px; margin-bottom: 6px; }
+        .ci-row { display: flex; flex-wrap: wrap; gap: 8px; }
+        .ci-row input { flex: 1; min-width: 180px; }
         .error { color: var(--bad); }
         nav[role=tablist] { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 16px; border-bottom: 1px solid var(--line); }
         nav button { padding: 10px 14px; border: 0; border-bottom: 2px solid transparent; background: none; color: var(--muted); font: inherit; font-size: 15px; cursor: pointer; }
@@ -110,10 +114,26 @@
         </section>
 
         <section id="tab-events" hidden>
+            <div class="head"><h2>Check in at the door</h2></div>
+            <form class="panel checkin" id="ci-form">
+                <label for="ci-q">Ticket number, or scan the QR code with your phone camera and paste the link</label>
+                <div class="ci-row">
+                    <input type="text" id="ci-q" placeholder="TKT-1A2B3C" autocomplete="off" autocapitalize="characters" required>
+                    <button class="btn btn-primary" type="submit">Find</button>
+                </div>
+                <div id="ci-result" hidden>
+                    <p id="ci-info"></p>
+                    <p class="ci-row">
+                        <button class="btn btn-primary" type="button" id="ci-one">Admit 1 person</button>
+                        <button class="btn" type="button" id="ci-all">Admit all</button>
+                    </p>
+                </div>
+                <p class="hint" id="ci-msg" role="status"></p>
+            </form>
             <div class="head"><h2>Tickets and seats</h2></div>
             <div class="wrap"><table><thead><tr><th>Ticket</th><th class="num">Price</th><th class="num">Seats</th><th class="num">Sold</th><th class="num">Left</th></tr></thead><tbody id="tickets-body"></tbody></table></div>
             <div class="head"><h2>Attendees</h2><button class="btn btn-small" id="a-csv">Download CSV</button></div>
-            <div class="wrap"><table><thead><tr><th>Ticket</th><th>Name</th><th>Phone</th><th>Email</th><th class="num">Qty</th><th>Receipt</th></tr></thead><tbody id="attendees-body"></tbody></table></div>
+            <div class="wrap"><table><thead><tr><th>Ticket</th><th>Ticket no.</th><th>Name</th><th>Phone</th><th>Email</th><th class="num">Qty</th><th>Receipt</th></tr></thead><tbody id="attendees-body"></tbody></table></div>
         </section>
 
         <section id="tab-school" hidden>
@@ -143,6 +163,19 @@
         return fetch(API_URL + path, { headers: { 'Authorization': 'Bearer ' + token } }).then(function (res) {
             return res.json().then(function (d) {
                 if (!res.ok || d.success === false) throw new Error(d.error || 'Something went wrong.');
+                return d;
+            });
+        });
+    }
+
+    function post(path, body) {
+        return fetch(API_URL + path, {
+            method: 'POST',
+            headers: { 'Authorization': 'Bearer ' + token, 'Content-Type': 'application/json' },
+            body: JSON.stringify(body)
+        }).then(function (res) {
+            return res.json().then(function (d) {
+                if (!res.ok || d.success === false) { var e = new Error(d.error || 'Something went wrong.'); e.ticket = d.ticket; throw e; }
                 return d;
             });
         });
@@ -202,9 +235,9 @@
             addRow(t, [k.name, { t: kes(k.price), cls: 'num' }, { t: k.capacity, cls: 'num' }, { t: k.sold, cls: 'num' }, { t: k.left === 0 ? 'Sold out' : k.left, cls: 'num' }]);
         });
         var a = $('attendees-body'); clear(a);
-        if (!data.attendees.length) emptyRow(a, 6, 'No paid tickets yet.');
+        if (!data.attendees.length) emptyRow(a, 7, 'No paid tickets yet.');
         data.attendees.forEach(function (p) {
-            addRow(a, [p.ticket, p.name, p.phone, p.email, { t: p.quantity, cls: 'num' }, p.receipt]);
+            addRow(a, [p.ticket, p.ticketNo || '', p.name, p.phone, p.email, { t: p.quantity, cls: 'num' }, p.receipt]);
         });
     }
 
@@ -278,6 +311,40 @@
         });
     });
 
+    /* ---------- door check-in ---------- */
+    var ciTicket = null;
+    function showTicket(t, msg, isError) {
+        ciTicket = t;
+        $('ci-result').hidden = !t;
+        if (t) {
+            $('ci-info').textContent = t.number + ' · ' + t.name + ' · ' + t.phone + ' — ' +
+                t.items.map(function (i) { return i.quantity + ' x ' + i.name; }).join(', ') +
+                '. Admitted ' + t.admitted + ' of ' + t.quantity + '.';
+            $('ci-one').disabled = t.left <= 0;
+            $('ci-all').disabled = t.left <= 0;
+            $('ci-all').textContent = 'Admit all ' + t.left + ' left';
+        }
+        $('ci-msg').className = isError ? 'hint error' : 'hint';
+        $('ci-msg').textContent = msg || '';
+    }
+    $('ci-form').addEventListener('submit', function (e) {
+        e.preventDefault();
+        showTicket(null, 'Looking up...');
+        get('/admin/ticket?q=' + encodeURIComponent($('ci-q').value.trim())).then(function (d) {
+            var t = d.ticket;
+            showTicket(t, t.left <= 0 ? 'This ticket is fully used. Do not admit.' : 'Valid ticket.', t.left <= 0);
+        }).catch(function (err) { showTicket(null, err.message, true); });
+    });
+    function admit(people) {
+        if (!ciTicket) return;
+        $('ci-one').disabled = true; $('ci-all').disabled = true;
+        post('/admin/checkin', { q: ciTicket.number, people: people }).then(function (d) {
+            showTicket(d.ticket, 'Admitted ' + d.admittedNow + '.');
+        }).catch(function (err) { showTicket(err.ticket || ciTicket, err.message, true); });
+    }
+    $('ci-one').addEventListener('click', function () { admit(1); });
+    $('ci-all').addEventListener('click', function () { admit(ciTicket ? ciTicket.left : 1); });
+
     $('o-status').addEventListener('change', renderOrders);
     $('o-search').addEventListener('input', renderOrders);
 
@@ -287,8 +354,8 @@
         download('orders.csv', rows);
     });
     $('a-csv').addEventListener('click', function () {
-        var rows = [['Ticket', 'Name', 'Phone', 'Email', 'Quantity', 'Receipt', 'Date']];
-        data.attendees.forEach(function (p) { rows.push([p.ticket, p.name, p.phone, p.email, p.quantity, p.receipt, p.date]); });
+        var rows = [['Ticket', 'Ticket no.', 'Name', 'Phone', 'Email', 'Quantity', 'Receipt', 'Date']];
+        data.attendees.forEach(function (p) { rows.push([p.ticket, p.ticketNo || '', p.name, p.phone, p.email, p.quantity, p.receipt, p.date]); });
         download('attendees.csv', rows);
     });
     $('s-pay-csv').addEventListener('click', function () {
