@@ -63,7 +63,8 @@
                 if (result.status === 'payment_success') {
                     var receipt = (result.payment && result.payment.mpesaReceiptNumber) || '';
                     setStatus(opts.statusEl, 'success', 'Payment received for ' + kes(opts.amount) +
-                        (receipt ? '. M-Pesa receipt ' + receipt + '.' : '.'));
+                        (receipt ? '. M-Pesa receipt ' + receipt + '.' : '.') +
+                        (opts.email ? ' A receipt has been emailed to ' + opts.email + '.' : ''));
                     return opts.done(receipt);
                 }
                 if (result.status === 'payment_failed') {
@@ -131,8 +132,9 @@
         var adm = current.adm;
         pay({
             statusEl: status, button: $('fees-submit'), amount: amount, phone: phone,
+            email: $('fees-email').value.trim(),
             createPath: '/fees/orders',
-            createBody: { adm: adm, payerName: $('fees-payer').value.trim(), amount: amount },
+            createBody: { adm: adm, payerName: $('fees-payer').value.trim(), amount: amount, email: $('fees-email').value.trim() },
             done: function (receipt) {
                 $('fees-amount').value = '';
                 return api('/fees/student?adm=' + encodeURIComponent(adm)).then(function (r) {
@@ -156,8 +158,9 @@
         if (!(amount >= 1) || Math.floor(amount) !== amount) return setStatus(status, 'error', 'Enter a whole amount of at least KES 1.');
         pay({
             statusEl: status, button: $('give-submit'), amount: amount, phone: phone,
+            email: $('give-email').value.trim(),
             createPath: '/giving/orders',
-            createBody: { name: $('give-name').value.trim(), fund: $('give-fund').value, amount: amount },
+            createBody: { name: $('give-name').value.trim(), fund: $('give-fund').value, amount: amount, email: $('give-email').value.trim() },
             done: function () { $('give-amount').value = ''; if (reportToken) return loadReport(); }
         });
     }
