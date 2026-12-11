@@ -37,12 +37,12 @@ const PRODUCTS = [
 
     {
         id: "stall-sneaker",
-        type: "Shoes",
-        name: "Sneaker",
+        type: "Chocolate",
+        name: "Snicker",
         price: 3500,
-        image: "https://images.pexels.com/photos/5788986/pexels-photo-5788986.jpeg?auto=compress&cs=tinysrgb&w=600&h=400&fit=crop",
-        description: "Everyday sneakers, comfortable and hard-wearing."
-    },
+       image: "https://images.pexels.com/photos/30222498/pexels-photo-30222498.jpeg?auto=compress&cs=tinysrgb&w=600&h=400&fit=crop",
+         description: "A chocolate bar with peanuts, caramel and nougat.",
+       },
 
     {
         id: "stall-skittles",
