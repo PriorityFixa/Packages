@@ -126,7 +126,7 @@ main { flex: 1; }
     .package { transition: none; }
 }
 
-/* Complexity label on each option */
+/* Label above each option */
 .package small {
     font-size: 12px;
     font-weight: 500;
