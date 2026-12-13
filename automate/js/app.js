@@ -8,6 +8,7 @@
     var POLL_MS = 3000, POLL_MAX = 40; // about two minutes
 
     var current = null;     // student on screen
+    var currentName = '';   // first name typed with the admission number
     var reportToken = null; // kept in memory only
     var report = null;
 
@@ -105,8 +106,10 @@
         e.preventDefault();
         var msg = $('lookup-message');
         var adm = $('adm-input').value.trim().toUpperCase();
+        var name = $('adm-name').value.trim();
         msg.textContent = 'Looking up...';
-        api('/fees/student?adm=' + encodeURIComponent(adm)).then(function (r) {
+        api('/fees/student?adm=' + encodeURIComponent(adm) + '&name=' + encodeURIComponent(name)).then(function (r) {
+            currentName = name;
             msg.textContent = 'Student found.';
             $('fees-status').hidden = true;
             $('fees-done').textContent = 'These fees are paid in full.';
@@ -116,7 +119,7 @@
             $('student-card').hidden = true;
             $('fees-form').hidden = true;
             $('fees-done').hidden = true;
-            msg.textContent = err.message + ' Sample students to try: ADM-1001, ADM-1002 or ADM-1003.';
+            msg.textContent = err.message + ' Sample students to try: ADM-1001 Wanjiku, ADM-1002 Brian or ADM-1003 Faith.';
         });
     }
 
@@ -129,15 +132,15 @@
         if (!PHONE.test(phone)) return setStatus(status, 'error', 'Enter a valid Safaricom number, such as 0712345678.');
         if (!(amount >= 1) || Math.floor(amount) !== amount) return setStatus(status, 'error', 'Enter a whole amount of at least KES 1.');
         if (amount > current.balance) return setStatus(status, 'error', 'The amount is more than the balance of ' + kes(current.balance) + '.');
-        var adm = current.adm;
+        var adm = current.adm, studentName = currentName;
         pay({
             statusEl: status, button: $('fees-submit'), amount: amount, phone: phone,
             email: $('fees-email').value.trim(),
             createPath: '/fees/orders',
-            createBody: { adm: adm, payerName: $('fees-payer').value.trim(), amount: amount, email: $('fees-email').value.trim() },
+            createBody: { adm: adm, studentName: studentName, payerName: $('fees-payer').value.trim(), amount: amount, email: $('fees-email').value.trim() },
             done: function (receipt) {
                 $('fees-amount').value = '';
-                return api('/fees/student?adm=' + encodeURIComponent(adm)).then(function (r) {
+                return api('/fees/student?adm=' + encodeURIComponent(adm) + '&name=' + encodeURIComponent(studentName)).then(function (r) {
                     showStudent(r.student);
                     if (r.student.balance <= 0) {
                         $('fees-done').textContent = 'These fees are now paid in full.' + (receipt ? ' M-Pesa receipt ' + receipt + '.' : '');
