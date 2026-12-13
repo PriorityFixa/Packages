@@ -85,7 +85,7 @@ function renderCheckoutSummary() {
                     <div>
 
                         <strong>
-                            ${item.name}
+                            ${checkoutEscape(item.name)}
                         </strong>
 
                         <p>
@@ -177,6 +177,11 @@ function getCustomerDetails() {
    PAYMENT STATUS UI
 ========================= */
 
+/* Show text as text: anything typed or returned by the server can't turn into page code. */
+function checkoutEscape(value) {
+    return String(value ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+}
+
 function showPaymentStatus(
     type,
     title,
@@ -230,7 +235,7 @@ function showPaymentStatus(
                     M-Pesa Receipt:
                 </strong>
 
-                ${receipt}
+                ${checkoutEscape(receipt)}
 
             </p>
 
@@ -246,11 +251,11 @@ function showPaymentStatus(
         <div class="payment-status-content">
 
             <h3>
-                ${title}
+                ${checkoutEscape(title)}
             </h3>
 
             <p>
-                ${message}
+                ${checkoutEscape(message)}
             </p>
 
             ${receiptHTML}
