@@ -47,7 +47,7 @@
 
         <section class="section section-alt" id="fees">
             <h2>Pay school fees</h2>
-            <p>Find the student by admission number, see the balance, and pay all of it or part of it.</p>
+            <p>Find the student by admission number and first name, see the balance, and pay all of it or part of it.</p>
 
             <div class="panel">
                 <form id="lookup-form" class="lookup-form">
@@ -55,9 +55,13 @@
                         <label for="adm-input">Admission number</label>
                         <input type="text" id="adm-input" placeholder="ADM-1001" autocomplete="off" required>
                     </div>
+                    <div class="form-group">
+                        <label for="adm-name">Student's first name</label>
+                        <input type="text" id="adm-name" placeholder="Wanjiku" autocomplete="off" required>
+                    </div>
                     <button type="submit" class="btn btn-secondary">Find student</button>
                 </form>
-                <p class="hint" id="lookup-message" role="status">Sample students to try: ADM-1001, ADM-1002 or ADM-1003.</p>
+                <p class="hint" id="lookup-message" role="status">Sample students to try: ADM-1001 Wanjiku, ADM-1002 Brian or ADM-1003 Faith.</p>
             </div>
 
             <div class="panel student-card" id="student-card" hidden>
