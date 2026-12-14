@@ -158,45 +158,101 @@
     }
   }, true);
 
+  // Where the flight lands: the number itself, or the Cart link if the number is too small to see
+  const cartTarget = () => {
+    const r = count.getBoundingClientRect();
+    return r.width ? r : cartLink ? cartLink.getBoundingClientRect() : r;
+  };
+
+  // The product's own picture flies along an arc to the cart. Falls back to an orange dot.
   const flyToCart = (from) => {
-    if (reduceMotion || !cartLink) return;
-    const to = (isInline(count) ? cartLink : count).getBoundingClientRect();
-    if (!to.width) return;
-    const dot = document.createElement('div');
-    dot.className = 'fx-fly';
-    document.body.append(dot);
-    const x1 = from.x, y1 = from.y;
+    if (reduceMotion || !count) return null;
+    const to = cartTarget();
+    if (!to.width) return null;
+    const card = from.el && (from.el.closest('#product-grid > *, #upcoming-events-list > *, #event-detail, #event-dialog'));
+    const img = card && card.querySelector('img');
+    const start = img && img.getBoundingClientRect().width ? img.getBoundingClientRect() : null;
+    const size = 64;
+    const ghost = document.createElement('div');
+    ghost.className = 'fx-fly' + (start ? ' fx-fly-pic' : '');
+    if (start) ghost.style.backgroundImage = `url("${img.currentSrc || img.src}")`;
+    document.body.append(ghost);
+    const x1 = start ? start.left + start.width / 2 : from.x;
+    const y1 = start ? start.top + start.height / 2 : from.y;
+    const s1 = start ? Math.min(start.width, start.height, 220) / size : 1;
     const x2 = to.left + to.width / 2, y2 = to.top + to.height / 2;
-    const mx = (x1 + x2) / 2, my = Math.min(y1, y2) - 80; // arc upwards
-    const a = dot.animate([
-      { transform: `translate(${x1}px, ${y1}px) scale(1)`, opacity: 1 },
-      { transform: `translate(${mx}px, ${my}px) scale(1.15)`, opacity: 1, offset: 0.5 },
-      { transform: `translate(${x2}px, ${y2}px) scale(0.4)`, opacity: 0.6 },
-    ], { duration: 700, easing: 'cubic-bezier(0.5, 0, 0.3, 1)' });
-    a.onfinish = () => dot.remove();
+    // lift first, then sweep to the cart; keep the arc on screen when the cart is in the header
+    const mx = x1 + (x2 - x1) * 0.35, my = Math.max(Math.min(y1, y2) - 120, y2 + 90);
+    const a = ghost.animate([
+      { transform: `translate(${x1}px, ${y1}px) scale(${s1})`, opacity: 1, borderRadius: '14px' },
+      { transform: `translate(${x1}px, ${y1 - 10}px) scale(${s1 * 0.9})`, opacity: 1, borderRadius: '50%', offset: 0.12 },
+      { transform: `translate(${mx}px, ${my}px) scale(0.8)`, opacity: 1, borderRadius: '50%', offset: 0.5 },
+      { transform: `translate(${x2}px, ${y2}px) scale(0.22)`, opacity: 0.9, borderRadius: '50%' }
+    ], { duration: 850, easing: 'cubic-bezier(0.55, 0, 0.25, 1)', fill: 'forwards' });
+    a.onfinish = () => ghost.remove();
     return a;
   };
 
-  const bumpCount = () => {
+  // Landing: a ring bursts from the cart, "+1" rises, and the cart link pulses
+  const landOnCart = (added) => {
     if (!count) return;
+    const to = cartTarget();
     if (!isInline(count)) restart(count, 'fx-bump');
-    else anim(count, [{ color: accent() }, { color: accent(), offset: 0.6 }, {}], { duration: 900 });
-    if (cartLink && !isInline(cartLink)) anim(cartLink, [{ scale: 1 }, { scale: 1.08 }, { scale: 1 }], { duration: 450, easing: SPRING });
+    anim(count, [{ color: accent() }, { color: accent(), offset: 0.6 }, {}], { duration: 900 });
+    if (reduceMotion || !to.width) return;
+    const cx = to.left + to.width / 2, cy = to.top + to.height / 2;
+    const ring = document.createElement('div');
+    ring.className = 'fx-cart-ring';
+    ring.style.left = cx + 'px'; ring.style.top = cy + 'px';
+    const plus = document.createElement('div');
+    plus.className = 'fx-cart-plus';
+    plus.textContent = '+' + (added || 1);
+    plus.style.left = cx + 'px'; plus.style.top = (to.bottom + 2) + 'px';
+    document.body.append(ring, plus);
+    ring.animate([{ opacity: 0.9, transform: 'translate(-50%,-50%) scale(0.4)' }, { opacity: 0, transform: 'translate(-50%,-50%) scale(2.6)' }], { duration: 600, easing: 'cubic-bezier(.2,.7,.3,1)' }).onfinish = () => ring.remove();
+    plus.animate([
+      { opacity: 0, transform: 'translate(-50%, 6px) scale(.6)' },
+      { opacity: 1, transform: 'translate(-50%, 0) scale(1.1)', offset: 0.25 },
+      { opacity: 1, transform: 'translate(-50%, 2px) scale(1)', offset: 0.7 },
+      { opacity: 0, transform: 'translate(-50%, 10px) scale(.9)' }
+    ], { duration: 1100, easing: 'ease-out' }).onfinish = () => plus.remove();
+    if (cartLink) anim(cartLink, [{ backgroundColor: 'transparent' }, { backgroundColor: `rgba(${getComputedStyle(document.documentElement).getPropertyValue('--fx-accent').trim() || '255, 122, 26'}, .18)`, offset: 0.3 }, { backgroundColor: 'transparent' }], { duration: 900 });
   };
+  const bumpCount = () => landOnCart(0);
 
   if (count) {
     let prev = parseInt(count.textContent, 10) || 0;
+    let ours = null;     // text we put back while the picture is in the air
+    let pageText = null; // the page's real count, shown when the picture lands
     const settleUntil = performance.now() + 1500; // cart.js filling in the saved count on page load is not a change
     new MutationObserver(() => {
+      if (ours !== null && count.textContent === ours) return; // our own write
+      if (pageText !== null) { pageText = count.textContent; ours = null; } // the page changed it again mid-flight
       const now = parseInt(count.textContent, 10) || 0;
       if (now === prev) return;
       if (performance.now() < settleUntil && !lastAdd) { prev = now; return; }
       const added = now > prev;
+      const step = now - prev;
+      const shownBefore = String(prev);
       prev = now;
       if (added) {
         const recent = lastAdd && performance.now() - lastAdd.t < 2000;
         const fly = recent ? flyToCart(lastAdd) : null;
-        if (fly) fly.addEventListener('finish', bumpCount); else bumpCount();
+        if (fly) {
+          // keep showing the old number until the picture arrives, then count up
+          pageText = count.textContent;
+          if (pageText.trim() !== shownBefore && /^\s*\d+\s*$/.test(pageText)) { ours = shownBefore; count.textContent = ours; }
+          let landed = false;
+          const land = () => {
+            if (landed) return; landed = true;
+            if (pageText !== null && count.textContent !== pageText) { ours = pageText; count.textContent = pageText; }
+            pageText = null; ours = null;
+            landOnCart(step);
+          };
+          fly.addEventListener('finish', land);
+          // Safety net: if the browser pauses the page mid-flight, still show the real number
+          setTimeout(land, 1200);
+        } else landOnCart(step);
         if (recent) anim(lastAdd.el, [{ scale: 1 }, { scale: 1.06 }, { scale: 1 }], { duration: 400, easing: SPRING });
         toast(recent ? 'Added to your order' : 'Order updated', 'ok', 2200);
         lastAdd = null;
