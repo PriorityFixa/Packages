@@ -84,6 +84,8 @@
   };
 
   reveal($$('.hero-content > *, .hero-media'));
+  // Cart and checkout pages
+  reveal($$('.page-header > :not(.checkout-steps), .checkout-steps li, .secure-badge, .checkout-grid > *'));
   $$('.onepage-section').forEach((s) => reveal($$(':scope > h2, :scope > p, .topic-list, .social-row, .trust-list > div, .gallery-item, .faq details, .ai-chat, .checkout-details, #enquiry-form, .map-embed', s)));
 
   /* =====================================================================
@@ -176,9 +178,11 @@
 
   if (count) {
     let prev = parseInt(count.textContent, 10) || 0;
+    const settleUntil = performance.now() + 1500; // cart.js filling in the saved count on page load is not a change
     new MutationObserver(() => {
       const now = parseInt(count.textContent, 10) || 0;
       if (now === prev) return;
+      if (performance.now() < settleUntil && !lastAdd) { prev = now; return; }
       const added = now > prev;
       prev = now;
       if (added) {
@@ -198,8 +202,11 @@
   /* =====================================================================
      Cart rows: new or changed lines pop in, totals flash
      ===================================================================== */
-  const cartPage = $('#cart-page');
-  if (cartPage) {
+  // The cart list (#cart-page) and the order summary beside the checkout form
+  // (#checkout-summary) are both watched the same way.
+  const orderBoxes = $$('#cart-page, #checkout-summary');
+  const cartPage = orderBoxes[0] || null;
+  orderBoxes.forEach((cartPage) => {
     const rowsOf = () => {
       // A cart line is an <li>/<tr>, or an element whose class ends in item / row / line
       // (e.g. "cart-item", but not "cart-items" or "item-name"). Keep the outermost ones.
@@ -234,7 +241,7 @@
         totalKeys = tk;
       });
     }).observe(cartPage, { childList: true, subtree: true, characterData: true });
-  }
+  });
 
   /* =====================================================================
      Forms: shake fields the browser says are missing or wrong
@@ -251,7 +258,9 @@
   /* =====================================================================
      Payment result: watch the checkout area for messages
      ===================================================================== */
-  const checkout = $('#checkout');
+  // One-page samples use #checkout; separate checkout pages use .checkout-grid;
+  // otherwise the whole <main> (cart page, payment status page).
+  const checkout = $('#checkout') || $('.checkout-grid') || $('main');
   const RX = {
     ok: /(payment (was )?(received|successful|confirmed|complete)|paid successfully|receipt (number|no\.?|code))/i,
     bad: /(payment (failed|was cancelled|was canceled|declined)|failed|cancell?ed|insufficient|timed? ?out|did not go through)/i,
@@ -295,7 +304,7 @@
     new MutationObserver((muts) => {
       if (performance.now() - lastResult < 4000) return;
       for (const m of muts) {
-        if (cartPage && cartPage.contains(m.target)) continue; // cart lines are not payment messages
+        if (orderBoxes.some((b) => b.contains(m.target))) continue; // cart lines are not payment messages
         const nodes = m.type === 'characterData' ? [m.target] : Array.from(m.addedNodes);
         for (const n of nodes) {
           const text = (n.textContent || '').trim();
@@ -322,6 +331,43 @@
       const b = $('button[type="submit"]', form);
       if (b && !isInline(b)) anim(b, [{ scale: 1 }, { scale: 0.95 }, { scale: 1.03 }, { scale: 1 }], { duration: 500, easing: SPRING });
     });
+  }
+
+  /* =====================================================================
+     Order steps (Cart > Details > Pay): the current step's number pops,
+     finished steps tick over, and if checkout.js moves the step along
+     (e.g. to "Pay"), the new step pops too.
+     ===================================================================== */
+  const steps = $$('.checkout-steps li');
+  if (steps.length) {
+    const badge = (li) => $('span', li) || li;
+    const pop = (li, delay = 0) => {
+      const b = badge(li);
+      if (isInline(b)) return;
+      anim(b, [{ scale: 0.6, opacity: 0.4 }, { scale: 1.18, opacity: 1, offset: 0.6 }, { scale: 1 }], { duration: 600, delay, easing: SPRING });
+    };
+    steps.forEach((li, i) => {
+      if (li.classList.contains('is-done')) pop(li, 250 + i * 120);
+      if (li.classList.contains('is-current')) pop(li, 400 + i * 120);
+    });
+    new MutationObserver((muts) => muts.forEach((m) => {
+      const li = m.target;
+      const was = (m.oldValue || '').split(/\s+/);
+      if (li.classList.contains('is-current') && !was.includes('is-current')) pop(li);
+      if (li.classList.contains('is-done') && !was.includes('is-done')) pop(li);
+    })).observe($('.checkout-steps'), { attributes: true, attributeFilter: ['class'], attributeOldValue: true, subtree: true });
+  }
+
+  /* =====================================================================
+     Details carried over from the event page: briefly highlight them
+     ===================================================================== */
+  let carried = false;
+  try { carried = !!sessionStorage.getItem('priorityfixa_attendee'); } catch (e) { /* storage blocked */ }
+  const filled = carried ? $$('#checkout-form input').filter((i) => i.value && i.type !== 'hidden' && i.type !== 'submit') : [];
+  if (filled.length) {
+    const tint = `rgba(${getComputedStyle(document.documentElement).getPropertyValue('--fx-accent').trim() || '255, 122, 26'}, 0.18)`;
+    filled.forEach((f, i) => anim(f, [{ backgroundColor: tint }, { backgroundColor: tint, offset: 0.4 }, {}], { duration: 1600, delay: 500 + i * 120 }));
+    toast('We filled in the details you gave on the event page', 'info', 3400);
   }
 
   /* =====================================================================
