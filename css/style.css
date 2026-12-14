@@ -228,7 +228,7 @@ main { flex: 1; }
     align-self: flex-start;
     padding: 2px 10px;
     border-radius: 999px;
-    background: #e8873a;
+    background: #b5560c;
     color: #fff;
     font-size: 12px;
     font-weight: 600;
@@ -238,4 +238,118 @@ main { flex: 1; }
     .package-list { grid-template-columns: 1fr; }
     .package-list .package, .package-list .package-featured { grid-column: auto; }
     .package-list .package-featured { padding: 18px; }
+}
+
+
+/* =========================================================
+   Modern app look, matching the Speakers page:
+   bold type, pill buttons, big rounded cards with bright fills.
+   ========================================================= */
+
+:root {
+    --ink: #0d0f12;
+    --muted: #5f6670;
+    --surface: #f2f3f5;
+    --blue: #2f5bea;
+    --yellow: #ffe27a;
+    --mint: #c3f1d2;
+    --lilac: #e6dcfb;
+    --radius: 22px;
+}
+
+body { letter-spacing: -0.005em; }
+
+/* Header: black, with a pill WhatsApp button */
+.site-header { background: var(--ink); min-height: 60px; }
+.site-header .header-link {
+    padding: 8px 18px;
+    border: 0;
+    border-radius: 999px;
+    background: #fff;
+    color: var(--ink);
+    font-weight: 600;
+}
+.site-header .header-link:hover { background: #e6e8eb; border: 0; }
+
+/* Headings */
+.onepage-section { padding-top: 36px; }
+.onepage-section h1 { font-size: 40px; font-weight: 700; letter-spacing: -0.035em; }
+.onepage-section h2 { font-size: 28px; font-weight: 700; letter-spacing: -0.025em; }
+.lead { font-size: 17px; margin-bottom: 24px; }
+
+/* Cards: big, rounded, bright fills, no borders */
+.package-list { gap: 14px; }
+.package-list .package {
+    gap: 8px;
+    padding: 22px;
+    border: 0;
+    border-radius: var(--radius);
+    transition: transform 150ms, box-shadow 150ms;
+}
+.package-list .package:hover { transform: translateY(-3px); box-shadow: 0 14px 30px rgba(13, 15, 18, 0.12); border: 0; }
+.package strong { font-size: 22px; font-weight: 700; letter-spacing: -0.02em; }
+.package span { font-size: 15px; color: #2b3038; }
+.package small { font-size: 13px; font-weight: 600; }
+.package em { font-size: 13px; font-weight: 500; }
+
+/* Speakers: the blue "balance" card */
+.package-list .package:nth-child(1) { background: var(--blue); color: #fff; padding: 28px; }
+.package-list .package:nth-child(1):hover { background: #2a52d6; }
+.package-list .package:nth-child(1) strong { font-size: 30px; letter-spacing: -0.03em; color: #fff; }
+.package-list .package:nth-child(1) span { color: rgba(255, 255, 255, 0.88); font-size: 16px; }
+.package-list .package:nth-child(1) small,
+.package-list .package:nth-child(1) em,
+.package-list .package:nth-child(1):hover strong { color: rgba(255, 255, 255, 0.85); }
+
+/* The other three: yellow, mint, lilac */
+.package-list .package:nth-child(2) { background: var(--yellow); }
+.package-list .package:nth-child(3) { background: var(--mint); }
+.package-list .package:nth-child(4) { background: var(--lilac); }
+.package-list .package:nth-child(2):hover { background: #ffdb5c; }
+.package-list .package:nth-child(3):hover { background: #ade9c1; }
+.package-list .package:nth-child(4):hover { background: #dacdf8; }
+.package-list .package:nth-child(n+2) small,
+.package-list .package:nth-child(n+2) em,
+.package-list .package:nth-child(n+2):hover strong { color: var(--ink); }
+.package-list .package:nth-child(n+2) small { opacity: 0.7; }
+
+/* "Start here" badge: black pill */
+.badge { padding: 4px 12px; background: var(--ink); color: #fff; }
+
+/* Pill-style "open" hint on each card */
+.package::after {
+    content: "See sample \2192";
+    align-self: flex-start;
+    margin-top: 8px;
+    padding: 8px 16px;
+    border-radius: 999px;
+    background: var(--ink);
+    color: #fff;
+    font-size: 14px;
+    font-weight: 600;
+}
+.package-list .package:nth-child(1)::after { background: #fff; color: var(--ink); }
+
+.other a { color: var(--blue); font-weight: 600; }
+
+/* What to expect: three soft tiles */
+.onepage-section-alt { background: var(--surface); }
+.trust-list { gap: 14px; }
+.trust-list > div { padding: 20px; border-radius: var(--radius); background: #fff; }
+.trust-list h3 { font-size: 17px; font-weight: 700; }
+.trust-list p { color: #2b3038; }
+
+/* Footer: black */
+.site-footer { background: var(--ink); border-top: 0; color: rgba(255, 255, 255, 0.65); }
+.site-footer p:first-child { color: #fff; font-weight: 700; }
+
+@media (max-width: 760px) {
+    .onepage-section h1 { font-size: 32px; }
+    .package-list .package, .package-list .package:nth-child(1) { padding: 20px; }
+    .package-list .package:nth-child(1) strong { font-size: 24px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .package-list .package { transition: none; }
+    .package-list .package:hover { transform: none; }
 }
