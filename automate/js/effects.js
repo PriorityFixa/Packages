@@ -1,4 +1,4 @@
-/* PriorityFixa samples: checkout motion add-on (same file for every sample).
+﻿/* PriorityFixa samples: checkout motion add-on (same file for every sample).
    It only WATCHES the page and animates. It does not change how the cart,
    checkout, payment or assistant scripts work, and it never moves or
    resizes anything in the layout. */
@@ -391,22 +391,112 @@
       const el = m.target;
       if (m.oldValue === null || el.hidden) return;          // only hidden -> shown
       if (el.classList.contains('fx-hide') || isInline(el)) return; // its first fade-in handles it
+      if (el.id === 'report-area') return; // its rows carry the entrance (one entrance per container)
       restart(el, 'fx-pop-in');
     })).observe(mainEl, { attributes: true, attributeFilter: ['hidden'], attributeOldValue: true, subtree: true });
   }
 
-  /* ---------- Student card: figures flash when they change ---------- */
+  /* =====================================================================
+     Schools & churches: the fees and giving flow, told as one story
+       lookup  -> card arrives, balance counts, progress bar fills with it
+       paying  -> phone badge with pulsing rings on the status box
+       paid    -> balance counts down, bar fills, then the stamp lands
+       giving  -> hearts rise from the Give button
+       report  -> totals count up, balance bars grow, newest payment glows
+     Everything is a layer on top of the page: nothing moves or resizes.
+     ===================================================================== */
+  const rgbAccent = () => getComputedStyle(document.documentElement).getPropertyValue('--fx-accent').trim() || '255, 122, 26';
+  const money = (t) => { const m = String(t).replace(/,/g, '').match(/-?\d+(\.\d+)?/); return m ? Number(m[0]) : null; };
+  const kesText = (n, like) => (/^\s*KES/i.test(like) ? 'KES ' : '') + Math.round(n).toLocaleString('en-KE');
+  const anchor = (el) => { if (getComputedStyle(el).position === 'static') el.style.position = 'relative'; };
+
+  // Count a figure from one amount to another, ending on exactly the page's own text.
+  const written = new WeakMap();
+  const countTo = (el, from, finalText, ms = 700) => {
+    const to = money(finalText);
+    if (reduceMotion || from === null || to === null || from === to) return Promise.resolve();
+    el.__fxCount = (el.__fxCount || 0) + 1;
+    const run = el.__fxCount, t0 = performance.now();
+    return new Promise((done) => {
+      // Timer-driven (not requestAnimationFrame) so it always finishes,
+      // even if the visitor switches tabs while the payment completes.
+      const step = () => {
+        if (run !== el.__fxCount) return done();          // a newer count took over
+        const p = Math.min(1, (performance.now() - t0) / ms), e = 1 - Math.pow(1 - p, 3);
+        const text = p < 1 ? kesText(from + (to - from) * e, finalText) : finalText;
+        written.set(el, text); el.textContent = text;
+        p < 1 ? setTimeout(step, 16) : done();
+      };
+      step();
+    });
+  };
+
+  /* ---------- Student card ---------- */
   const card = $('#student-card');
+  let stampWanted = 0; // set when a fee payment succeeds; the stamp lands after the count
   if (card) {
+    anchor(card);
+    const dds = { name: $('#st-name'), fee: $('#st-fee'), paid: $('#st-paid'), bal: $('#st-balance') };
+    const bar = document.createElement('div');
+    bar.className = 'fx-paybar'; bar.setAttribute('aria-hidden', 'true');
+    bar.innerHTML = '<i></i>';
+    card.appendChild(bar);
+    const stamp = document.createElement('div');
+    stamp.className = 'fx-stamp'; stamp.setAttribute('aria-hidden', 'true');
+    card.appendChild(stamp);
+
+    const fill = (fromRatio, toRatio, ms) => {
+      const i = bar.firstChild;
+      i.style.transform = `scaleX(${toRatio})`;
+      anim(i, [{ transform: `scaleX(${fromRatio})` }, { transform: `scaleX(${toRatio})` }], { duration: ms });
+    };
+    const land = (word, thump) => {
+      stamp.textContent = word;
+      stamp.classList.toggle('fx-stamp-part', word !== 'PAID');
+      stamp.classList.add('on');
+      if (thump) anim(stamp, [
+        { opacity: 0, scale: 2.2 },
+        { opacity: 1, scale: 0.92, offset: 0.7 },
+        { opacity: 1, scale: 1 }
+      ], { duration: 420, easing: 'cubic-bezier(.3,1.4,.5,1)' });
+      if (thump) anim(card, [{ translate: '0 0' }, { translate: '0 2px', offset: 0.75 }, { translate: '0 0' }], { duration: 420 });
+    };
+    const hideStamp = () => stamp.classList.remove('on');
+
+    let prev = { name: '', paid: null, bal: null, ratio: 0 };
+    let queued = false;
     new MutationObserver((muts) => {
-      const done = new Set();
-      muts.forEach((m) => {
-        const dd = (m.target.nodeType === 1 ? m.target : m.target.parentElement)?.closest('dd');
-        if (!dd || done.has(dd) || card.hidden) return;
-        done.add(dd);
-        anim(dd, [{ color: accent() }, { color: accent(), offset: 0.5 }, {}], { duration: 900 });
+      // ignore our own count-up writes
+      if (muts.every((m) => { const dd = (m.target.nodeType === 1 ? m.target : m.target.parentElement)?.closest('dd'); return dd && written.get(dd) === dd.textContent; })) return;
+      if (queued) return; queued = true;
+      queueMicrotask(() => {
+        queued = false;
+        if (card.hidden) return;
+        const name = dds.name.textContent, fee = money(dds.fee.textContent);
+        const paidT = dds.paid.textContent, balT = dds.bal.textContent;
+        const paid = money(paidT), bal = money(balT);
+        if (paid === null || bal === null) return;
+        const ratio = fee ? Math.max(0, Math.min(1, paid / fee)) : 0;
+        const same = name === prev.name;
+        if (!same) {
+          // New student: the card is the lead; the figures count up with the bar
+          hideStamp();
+          countTo(dds.paid, 0, paidT, 650);
+          fill(0, ratio, 650);
+          if (bal <= 0) setTimeout(() => land('PAID', false), 500);
+        } else if (paid !== prev.paid || bal !== prev.bal) {
+          // Same student after a payment: count down, bar fills, then the stamp lands
+          countTo(dds.paid, prev.paid, paidT, 800);
+          fill(prev.ratio, ratio, 800);
+          countTo(dds.bal, prev.bal, balT, 800).then(() => {
+            if (performance.now() - stampWanted < 15000) { stampWanted = 0; land(bal <= 0 ? 'PAID' : 'RECEIVED', true); }
+          });
+        }
+        prev = { name, paid, bal, ratio };
       });
     }).observe(card, { childList: true, characterData: true, subtree: true });
+    new MutationObserver(() => { if (card.hidden) { hideStamp(); prev.name = ''; } })
+      .observe(card, { attributes: true, attributeFilter: ['hidden'] });
   }
 
   /* ---------- "Pay full balance" fills the amount: highlight it ---------- */
@@ -414,19 +504,54 @@
   const amountInput = $('#fees-amount');
   if (fullBtn && amountInput) {
     fullBtn.addEventListener('click', () => setTimeout(() => {
-      const tint = `rgba(${getComputedStyle(document.documentElement).getPropertyValue('--fx-accent').trim() || '255, 122, 26'}, 0.2)`;
+      const tint = `rgba(${rgbAccent()}, 0.2)`;
       anim(amountInput, [{ backgroundColor: tint }, { backgroundColor: tint, offset: 0.4 }, {}], { duration: 1200 });
     }, 0));
   }
 
+  /* ---------- Hearts rising from a button (giving) ---------- */
+  const hearts = (from) => {
+    if (reduceMotion || !from) return;
+    const r = from.getBoundingClientRect();
+    const layer = document.createElement('div');
+    layer.className = 'fx-hearts'; layer.setAttribute('aria-hidden', 'true');
+    document.body.appendChild(layer);
+    const n = 14;
+    for (let k = 0; k < n; k++) {
+      const h = document.createElement('span');
+      h.textContent = '♥';
+      h.style.left = (r.left + r.width / 2) + 'px';
+      h.style.top = (r.top + r.height / 2) + 'px';
+      h.style.fontSize = (14 + Math.random() * 14) + 'px';
+      layer.appendChild(h);
+      const dx = (Math.random() - 0.5) * 220, dy = -(120 + Math.random() * 160), rot = (Math.random() - 0.5) * 50;
+      h.animate([
+        { opacity: 0, transform: 'translate(-50%,-50%) scale(.4)' },
+        { opacity: 1, transform: `translate(calc(-50% + ${dx * 0.3}px), calc(-50% + ${dy * 0.3}px)) scale(1)`, offset: 0.25 },
+        { opacity: 0, transform: `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px)) rotate(${rot}deg) scale(.9)` }
+      ], { duration: 1300 + Math.random() * 500, delay: k < 4 ? k * 30 : 120 + Math.random() * 200, easing: 'cubic-bezier(.2,.7,.3,1)', fill: 'both' });
+    }
+    setTimeout(() => layer.remove(), 2400);
+  };
+
   /* ---------- Payment status boxes (.pay-status) ----------
-     app.js marks each message "pending", "error" or "success". While pending
-     the box breathes gently; an error shakes it; success brings confetti.
-     (Wording is used only if a box has none of those classes.) */
+     app.js marks each message "pending", "error" or "success".
+     Pending: a phone badge with pulsing rings sits on the box's corner.
+     Error: the box shakes. Success: fees -> stamp on the card; giving -> hearts;
+     any other page -> confetti. (Wording is used only if a box has no class.) */
   const WAITING = /(check your phone|enter (your )?(m-?pesa )?pin|prompt (has been )?sent|waiting|processing|sending|creating your order)/i;
   $$('.pay-status').forEach((box) => {
+    anchor(box);
+    const badge = document.createElement('span');
+    badge.className = 'fx-phone'; badge.setAttribute('aria-hidden', 'true');
+    badge.innerHTML = '<b></b><b></b><svg viewBox="0 0 24 24" width="14" height="14"><rect x="6" y="2" width="12" height="20" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="18" r="1.2" fill="currentColor"/></svg>';
+    box.appendChild(badge);
+    const form = box.closest('form');
+    const button = form && form.querySelector('button[type="submit"]');
     let last = '';
-    const update = () => {
+    const update = (muts) => {
+      if (muts && muts.every((m) => m.target === badge || badge.contains(m.target) || [...m.addedNodes].includes(badge))) return;
+      if (!box.contains(badge)) box.appendChild(badge); // app.js replaces the text, which removes the badge
       const text = box.textContent.trim();
       const cls = box.classList;
       const kind = box.hidden || !text ? 'none'
@@ -434,25 +559,80 @@
         : cls.contains('error') ? 'bad'
         : cls.contains('pending') ? 'wait'
         : RX.ok.test(text) ? 'ok' : RX.bad.test(text) ? 'bad' : WAITING.test(text) ? 'wait' : 'none';
-      cls.toggle('fx-waiting', kind === 'wait');
+      const wasWaiting = badge.classList.contains('on');
+      badge.classList.toggle('on', kind === 'wait');
+      if (kind === 'wait' && !wasWaiting) anim(badge, [{ opacity: 0, scale: 0.4 }, { opacity: 1, scale: 1 }], { duration: 300, easing: 'cubic-bezier(.3,1.4,.5,1)' });
       const key = kind + '|' + text;
       if (key === last) return;
       last = key;
-      if (kind === 'ok') { confetti(); restart(box, 'fx-pop-in'); }
       if (kind === 'bad') restart(box, 'fx-shake');
+      if (kind === 'ok') {
+        restart(box, 'fx-pop-in');
+        if (box.closest('#give-form')) hearts(button || box);
+        else if (box.closest('#fees-form') && card) stampWanted = performance.now();
+        else confetti();
+      }
     };
-    new MutationObserver(update).observe(box, { childList: true, characterData: true, subtree: true, attributes: true, attributeFilter: ['hidden'] });
+    new MutationObserver(update).observe(box, { childList: true, characterData: true, subtree: true, attributes: true, attributeFilter: ['hidden', 'class'] });
     update();
   });
 
-  /* ---------- Report tables: rows slide in one after another ---------- */
+  /* ---------- Report tables ----------
+     First time the report opens: rows arrive as a short wave (first six only),
+     totals count up, and each balance grows a bar showing how much is owed.
+     Later refreshes (after a payment): only new rows move, and they glow. */
+  const seenRows = new WeakMap();  // tbody -> Set of row keys already shown
+  const lastNum = new Map();       // "tbody#label" -> last number shown
+  const GAPS = [0, 45, 80, 105, 125, 140];
   $$('.data-table tbody').forEach((tbody) => {
-    new MutationObserver((muts) => {
-      let i = 0;
-      muts.forEach((m) => m.addedNodes.forEach((row) => {
-        if (row.nodeType !== 1) return;
-        anim(row, [{ opacity: 0, translate: '0 6px' }, { opacity: 1, translate: '0 0' }], { duration: 400, delay: Math.min(i++, 15) * 40, fill: 'backwards' });
-      }));
+    let queued = false;
+    new MutationObserver(() => {
+      if (queued) return; queued = true;
+      setTimeout(() => {
+        queued = false;
+        const rows = [...tbody.rows];
+        const keys = rows.map((r) => r.textContent.trim());
+        const before = seenRows.get(tbody);
+        const first = !before;
+        seenRows.set(tbody, new Set(keys));
+        if (rows.length === 1 && rows[0].cells.length === 1) return; // "No payments yet"
+
+        rows.forEach((row, i) => {
+          const isNew = !first && !before.has(keys[i]);
+          if (first) anim(row, [{ opacity: 0, translate: '0 4px' }, { opacity: 1, translate: '0 0' }], { duration: 380, delay: GAPS[Math.min(i, GAPS.length - 1)], fill: 'backwards' });
+
+          // Totals: count from the last shown figure (0 the first time)
+          if (tbody.id === 'summary-body') {
+            const cell = row.cells[row.cells.length - 1];
+            const id = 'sum#' + row.cells[0].textContent;
+            const prevN = lastNum.has(id) ? lastNum.get(id) : 0;
+            lastNum.set(id, money(cell.textContent));
+            countTo(cell, prevN, cell.textContent, first ? 900 : 700);
+            if (!first && prevN !== money(cell.textContent)) anim(cell, [{ color: accent() }, { color: accent(), offset: 0.6 }, {}], { duration: 1200 });
+          }
+
+          // Fees owed: a bar behind the balance, as long as the share still owed
+          if (tbody.id === 'outstanding-body' && row.cells.length >= 6) {
+            const fee = money(row.cells[3].textContent), balance = money(row.cells[5].textContent);
+            const share = fee ? Math.max(0, Math.min(1, balance / fee)) : 0;
+            const td = row.cells[5];
+            td.style.backgroundImage = `linear-gradient(rgba(${rgbAccent()}, .18), rgba(${rgbAccent()}, .18))`;
+            td.style.backgroundRepeat = 'no-repeat';
+            td.style.backgroundPosition = 'right center';
+            td.style.backgroundSize = `${share * 100}% 70%`;
+            anim(td, [{ backgroundSize: '0% 70%' }, { backgroundSize: `${share * 100}% 70%` }], { duration: 700, delay: 150 + GAPS[Math.min(i, GAPS.length - 1)], fill: 'backwards', easing: 'cubic-bezier(.2,.8,.2,1)' });
+          }
+
+          if (isNew) anim(row, [{ backgroundColor: `rgba(${rgbAccent()}, .28)` }, { backgroundColor: `rgba(${rgbAccent()}, .28)`, offset: 0.35 }, { backgroundColor: 'transparent' }], { duration: 2200 });
+        });
+
+        // Payments: the newest one glows once the wave has landed
+        if (first && tbody.id === 'payments-body' && rows.length > 1) {
+          const t = (r) => Date.parse(r.cells[0].textContent) || 0;
+          const newest = rows.reduce((a, b) => (t(b) > t(a) ? b : a), rows[0]);
+          anim(newest, [{ backgroundColor: 'transparent' }, { backgroundColor: `rgba(${rgbAccent()}, .25)`, offset: 0.3 }, { backgroundColor: 'transparent' }], { duration: 1800, delay: 450 });
+        }
+      });
     }).observe(tbody, { childList: true });
   });
 
