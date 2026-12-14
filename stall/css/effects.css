@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Speakers sample: checkout motion add-on
+   PriorityFixa samples: checkout motion add-on (same file for every sample)
    Load AFTER css/style.css.
    Layout rule: nothing here changes the size, spacing, order, fonts or
    colours of your elements. It only uses opacity, the separate
@@ -32,6 +32,20 @@
 }
 
 /* ---------- "Added" dot that flies to the cart ---------- */
+.fx-fly-pic {
+  width: 64px !important; height: 64px !important; margin: -32px 0 0 -32px !important;
+  background-size: cover !important; background-position: center !important;
+  border: 3px solid #fff; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+}
+.fx-cart-ring {
+  position: fixed; z-index: 1201; pointer-events: none; width: 34px; height: 34px;
+  border-radius: 50%; border: 3px solid rgb(var(--fx-accent)); opacity: 0;
+}
+.fx-cart-plus {
+  position: fixed; z-index: 1201; pointer-events: none; opacity: 0;
+  padding: 2px 8px; border-radius: 999px; background: rgb(var(--fx-accent)); color: #fff;
+  font-weight: 700; font-size: 13px; line-height: 1.4; box-shadow: 0 4px 10px rgba(0, 0, 0, 0.18);
+}
 .fx-fly {
   position: fixed; left: 0; top: 0; z-index: 1200; pointer-events: none;
   width: 18px; height: 18px; margin: -9px 0 0 -9px; border-radius: 50%;
@@ -73,6 +87,50 @@
   60% { translate: -3px 0; } 80% { translate: 2px 0; }
 }
 
+/* ---------- Schools & churches: layers on top of the page (take no space) ---------- */
+/* Progress bar inside the student card's bottom padding */
+.fx-paybar {
+  position: absolute; left: 16px; right: 16px; bottom: 6px; height: 4px;
+  border-radius: 4px; background: rgba(var(--fx-accent), 0.15); overflow: hidden; pointer-events: none;
+}
+.fx-paybar i {
+  position: absolute; inset: 0; border-radius: inherit; transform-origin: left center;
+  transform: scaleX(0); background: linear-gradient(90deg, rgba(var(--fx-accent), 0.75), rgb(var(--fx-accent)));
+}
+#student-card[hidden] .fx-paybar { display: none; }
+
+/* PAID / RECEIVED rubber stamp */
+.fx-stamp {
+  position: absolute; left: 50%; top: 50%; translate: -50% -50%; rotate: -12deg; white-space: nowrap;
+  padding: 4px 12px; border: 3px solid #2f7d4f; border-radius: 6px;
+  color: #2f7d4f; font-weight: 700; font-size: 22px; letter-spacing: 0.12em; line-height: 1.1;
+  background: rgba(238, 247, 241, 0.6); opacity: 0; pointer-events: none;
+  mix-blend-mode: multiply; transition: opacity 0.3s ease;
+}
+.fx-stamp.on { opacity: 0.9; }
+.fx-stamp.fx-stamp-part { border-color: rgb(var(--fx-accent)); color: rgb(var(--fx-accent)); background: rgba(var(--fx-accent), 0.08); font-size: 16px; }
+
+/* Phone badge with M-Pesa rings while waiting for the PIN */
+.fx-phone {
+  position: absolute; top: -13px; right: 12px; width: 26px; height: 26px; border-radius: 50%;
+  display: none; align-items: center; justify-content: center;
+  background: rgb(var(--fx-accent)); color: #fff; pointer-events: none;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.18);
+}
+.fx-phone.on { display: flex; }
+.fx-phone svg { animation: fx-buzz 1.6s ease-in-out infinite; }
+.fx-phone b {
+  position: absolute; inset: 0; border-radius: 50%; border: 2px solid rgb(var(--fx-accent));
+  animation: fx-ring 1.6s ease-out infinite;
+}
+.fx-phone b + b { animation-delay: 0.8s; }
+@keyframes fx-ring { from { opacity: 0.7; scale: 1; } to { opacity: 0; scale: 2.3; } }
+@keyframes fx-buzz { 0%, 60%, 100% { rotate: 0deg; } 65% { rotate: -14deg; } 72% { rotate: 12deg; } 79% { rotate: -8deg; } 86% { rotate: 4deg; } }
+
+/* Hearts that rise from the Give button */
+.fx-hearts { position: fixed; inset: 0; pointer-events: none; z-index: 9999; overflow: hidden; }
+.fx-hearts span { position: absolute; color: #e0457b; line-height: 1; will-change: transform, opacity; }
+
 /* ---------- Event dialog opens with a gentle zoom ---------- */
 dialog.fx-dialog[open] { animation: fx-dialog-in 0.35s var(--fx-spring); }
 dialog.fx-dialog[open]::backdrop { animation: fx-fade 0.3s ease; }
@@ -100,6 +158,8 @@ dialog.fx-dialog[open]::backdrop { animation: fx-fade 0.3s ease; }
   .fx-hide { opacity: 1; translate: none; }
   .fx-show, .fx-pop-in, .fx-bump, .fx-shake, .fx-nudge, .fx-toast, .fx-toast.out,
   dialog.fx-dialog[open], dialog.fx-dialog[open]::backdrop,
-  .faq details[open] > :not(summary) { animation: none; }
+  .faq details[open] > :not(summary), .fx-phone svg { animation: none; }
+  .fx-phone b { display: none; }
+  .fx-stamp { transition: none; }
   .fx-progress { display: none; }
 }
