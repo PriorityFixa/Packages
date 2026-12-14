@@ -214,3 +214,28 @@ main { flex: 1; }
 .package-list .package:nth-child(4) { background: #f5f0fb; border-color: #dccff0; border-top-color: #9a6fd6; }
 .package-list .package:nth-child(4) small, .package-list .package:nth-child(4) em, .package-list .package:nth-child(4):hover strong { color: #6a3fa0; }
 .package-list .package:nth-child(4):hover { background: #fff; border-color: #9a6fd6; }
+
+/* Logo: cropped PNG with a transparent background (rocket and name only) */
+.brand img { aspect-ratio: 720 / 234; }
+
+/* Speakers, coaches & trainers leads: full width on top, the other three below */
+.package-list { grid-template-columns: repeat(6, 1fr); }
+.package-list .package { grid-column: span 2; position: relative; }
+.package-list .package-featured { grid-column: 1 / -1; padding: 22px 24px; }
+.package-featured strong { font-size: 22px; }
+.package-featured span { font-size: 15px; max-width: 60ch; }
+.badge {
+    align-self: flex-start;
+    padding: 2px 10px;
+    border-radius: 999px;
+    background: #e8873a;
+    color: #fff;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: .02em;
+}
+@media (max-width: 760px) {
+    .package-list { grid-template-columns: 1fr; }
+    .package-list .package, .package-list .package-featured { grid-column: auto; }
+    .package-list .package-featured { padding: 18px; }
+}
