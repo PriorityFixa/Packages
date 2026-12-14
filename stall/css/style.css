@@ -708,3 +708,198 @@ h1, h2, p, figure { margin: 0; }
 
 .privacy-note { margin: 0 0 12px; font-size: 13px; color: #5b646d; }
 .privacy-note a, .site-footer a { text-decoration: underline; }
+
+/* =========================================================
+   Modern app look (bold type, pill buttons, soft rounded cards,
+   bright fills). Only colours, shapes and spacing change here;
+   the layout and everything the scripts use stay the same.
+   ========================================================= */
+
+:root {
+    --bg: #ffffff;
+    --surface: #f2f3f5;       /* light grey panels */
+    --ink: #0d0f12;
+    --muted: #5f6670;
+    --line: #e4e6ea;
+    --accent: #2f5bea;        /* bright blue */
+    --accent-dark: #2448c4;
+    --yellow: #ffe27a;
+    --mint: #c3f1d2;
+    --lilac: #e6dcfb;
+    --orange-chip: #ffb36b;
+    --radius: 18px;
+    --radius-sm: 12px;
+}
+
+body { letter-spacing: -0.005em; }
+
+/* Headings: big and bold */
+.hero h1 { font-weight: 700; letter-spacing: -0.035em; }
+.onepage-section h2 { font-size: 28px; font-weight: 700; letter-spacing: -0.025em; }
+.event-body h3, .product-body h3 { font-weight: 700; letter-spacing: -0.01em; }
+
+/* Buttons: pills. Primary is black, like "Pay invoice". */
+.btn { border-radius: 999px; padding: 10px 20px; font-weight: 600; }
+.add-to-cart, .btn-primary { background: var(--ink); border-color: var(--ink); color: #fff; }
+.add-to-cart:hover, .btn-primary:hover { background: #2a2e35; border-color: #2a2e35; }
+.btn-secondary { background: var(--surface); border-color: var(--surface); color: var(--ink); }
+.btn-secondary:hover { background: #e6e8eb; border-color: #e6e8eb; }
+
+/* Header: clean white, pill links */
+.site-header { border-bottom: 0; background: rgba(255, 255, 255, 0.92); backdrop-filter: saturate(1.4) blur(8px); }
+.brand { font-weight: 700; }
+.main-nav a:not(.btn) { padding: 6px 10px; border: 0; border-radius: 999px; }
+.main-nav a:not(.btn):hover { background: var(--surface); color: var(--ink); }
+.main-nav { gap: 4px; }
+.main-nav .btn { margin-left: 6px; }
+#cart-count {
+    display: inline-grid;
+    place-items: center;
+    min-width: 20px;
+    height: 20px;
+    padding: 0 6px;
+    border-radius: 999px;
+    background: var(--accent);
+    color: #fff;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+/* Hero: the photo sits in a big rounded blue card */
+.hero-media {
+    padding: 8px;
+    border-radius: 26px;
+    background: var(--accent);
+}
+.hero-media img { border-radius: 20px; }
+
+/* Sections: grey panels alternate with white */
+.onepage-section-alt { background: var(--surface); }
+
+/* Topic chips and social links as pills */
+.topic-list span { padding: 6px 14px; border: 0; background: var(--lilac); font-weight: 500; }
+.social-row a { padding: 6px 14px; border: 0; border-radius: 999px; background: var(--surface); font-size: 14px; }
+.social-row a:hover { background: #e6e8eb; }
+
+/* Product and event cards: soft, rounded, no hard borders */
+.product-card, .event-card {
+    border: 0;
+    border-radius: var(--radius);
+    background: var(--bg);
+    box-shadow: 0 1px 2px rgba(13, 15, 18, 0.04), 0 6px 20px rgba(13, 15, 18, 0.05);
+    transition: transform 150ms, box-shadow 150ms;
+}
+.product-card:hover, .event-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 2px 4px rgba(13, 15, 18, 0.05), 0 12px 28px rgba(13, 15, 18, 0.09);
+}
+.product-image, .event-image { border-radius: var(--radius) var(--radius) 0 0; }
+.onepage-section:not(.onepage-section-alt) .product-card,
+.onepage-section:not(.onepage-section-alt) .event-card { background: var(--surface); box-shadow: none; }
+
+/* Coloured chips, like "Due in 2 days" */
+.product-type, .event-date-badge {
+    padding: 3px 10px;
+    border-radius: 999px;
+    background: var(--yellow);
+    color: var(--ink);
+    font-size: 12px;
+    font-weight: 600;
+}
+.event-card.is-past .event-date-badge { background: #e6e8eb; color: var(--muted); }
+.product-price, .event-price { font-size: 20px; font-weight: 700; letter-spacing: -0.02em; }
+.event-seats.low { color: #b4570a; font-weight: 600; }
+
+/* Your order: rounded rows, totals in a mint tile like "Total due" */
+.cart-row { border: 0; border-radius: var(--radius-sm); background: var(--bg); padding: 12px 14px; }
+.qty-btn { width: 32px; height: 32px; border: 0; border-radius: 50%; background: var(--surface); font-weight: 700; }
+.qty-btn:hover { background: #e6e8eb; }
+.cart-row-subtotal { font-weight: 700; }
+.cart-total {
+    align-items: center;
+    margin: 10px 0 16px;
+    padding: 16px 18px;
+    border: 0;
+    border-radius: var(--radius);
+    background: var(--mint);
+    font-size: 20px;
+    font-weight: 700;
+}
+
+.checkout-details {
+    max-width: 640px;
+    padding: 20px;
+    border-radius: var(--radius);
+    background: var(--bg);
+}
+.checkout-details h3 { font-size: 22px; font-weight: 700; letter-spacing: -0.02em; }
+#checkout-form .add-to-cart { width: 100%; min-height: 52px; font-size: 16px; }
+
+/* Form fields: soft grey, rounded */
+.form-group input, .form-group textarea, .form-group select, .ai-form input {
+    border: 1px solid transparent;
+    border-radius: var(--radius-sm);
+    background: var(--surface);
+}
+.form-group input:focus, .form-group textarea:focus, .form-group select:focus, .ai-form input:focus {
+    background: var(--bg);
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(47, 91, 234, 0.15);
+}
+.onepage-section-alt .form-group input, .onepage-section-alt .form-group textarea, .onepage-section-alt .form-group select {
+    background: var(--bg);
+}
+.checkout-details .form-group input, .checkout-details .form-group textarea { background: var(--surface); }
+
+/* Payment messages: yellow while waiting, mint when paid */
+.payment-status { border: 0; border-radius: var(--radius); padding: 16px 18px; }
+.payment-status.pending { background: var(--yellow); color: var(--ink); }
+.payment-status.success { background: var(--mint); color: #0f3d22; }
+.payment-status.error { background: #ffd9d2; color: #7d2f26; }
+.payment-ticket { margin-top: 10px !important; }
+
+/* How payments work: three bright tiles */
+.trust-list > div { padding: 18px; border-radius: var(--radius); }
+.trust-list > div:nth-child(1) { background: #dfe7ff; }
+.trust-list > div:nth-child(2) { background: var(--yellow); }
+.trust-list > div:nth-child(3) { background: var(--mint); }
+.trust-list p { color: #2b3038; }
+
+/* Gallery, map, FAQ, assistant */
+.gallery-item img { border-radius: var(--radius); }
+.map-embed { border: 0; border-radius: var(--radius); }
+.faq details { margin-bottom: 8px; padding: 14px 18px; border: 0; border-radius: var(--radius-sm); background: var(--bg); }
+.faq summary { font-weight: 600; }
+.ai-chat { border: 0; border-radius: var(--radius); }
+.ai-messages { border: 0; border-radius: var(--radius-sm); }
+.ai-message { border-radius: 16px; }
+.ai-user { background: var(--accent); }
+
+/* Event dialog and ticket choices */
+.event-dialog { border: 0; border-radius: 24px; }
+.ticket-option { border-radius: var(--radius-sm); }
+.ticket-option.is-selected { border-color: var(--accent); background: #eef2ff; }
+
+/* Footer */
+.site-footer { border-top: 0; background: var(--ink); color: rgba(255, 255, 255, 0.65); }
+.site-footer p:first-child { color: #fff; font-weight: 700; }
+.site-footer a { color: #fff; text-decoration: underline; }
+
+/* Secondary buttons on grey cards turn white so they stay visible */
+.onepage-section:not(.onepage-section-alt) .event-card .btn-secondary,
+.onepage-section:not(.onepage-section-alt) .product-card .btn-secondary { background: var(--bg); border-color: var(--bg); }
+.onepage-section:not(.onepage-section-alt) .event-card .btn-secondary:hover,
+.onepage-section:not(.onepage-section-alt) .product-card .btn-secondary:hover { border-color: var(--ink); }
+.privacy-note a { text-decoration: underline; }
+
+@media (max-width: 760px) {
+    .onepage-section h2 { font-size: 24px; }
+    .hero-media { padding: 8px; border-radius: 22px; }
+    .checkout-details { padding: 16px; }
+    .trust-list > div { padding: 14px 16px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .product-card, .event-card { transition: none; }
+    .product-card:hover, .event-card:hover { transform: none; }
+}
