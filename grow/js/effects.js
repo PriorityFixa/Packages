@@ -91,7 +91,8 @@
   /* =====================================================================
      Cards that the shop and events scripts draw: stagger in + hover lift
      ===================================================================== */
-  const grids = $$('#product-grid, #upcoming-events-list, #past-events-list');
+  // #event-detail is the single-event page: its blocks fade in but do not lift.
+  const grids = $$('#product-grid, #upcoming-events-list, #past-events-list, #event-detail');
   const hoverLift = (el) => {
     if (!canHover || el.dataset.fxLift) return;
     el.dataset.fxLift = '1';
@@ -99,11 +100,15 @@
     el.addEventListener('pointerleave', () => anim(el, [{ translate: '0 0' }], { duration: 300, fill: 'forwards' }));
   };
   const born = new WeakMap(); // when each card first appeared
+  const drawn = new WeakSet(); // grids whose first batch of cards has been shown
   const handleGrid = (grid) => {
     const kids = Array.from(grid.children);
+    if (!kids.length) return;
     kids.forEach((k) => { if (!born.has(k)) born.set(k, performance.now()); });
-    reveal(kids);
-    kids.forEach(hoverLift);
+    // Only the first time the script fills the grid: if it redraws everything
+    // later (e.g. after a ticket type changes), the cards must not fade in again.
+    if (!drawn.has(grid)) { drawn.add(grid); reveal(kids); }
+    if (grid.id !== 'event-detail') kids.forEach(hoverLift);
   };
   grids.forEach((g) => {
     handleGrid(g);
@@ -116,7 +121,8 @@
       muts.forEach((m) => {
         if (m.target === g) return; // whole cards added: handled above
         const el = m.target.nodeType === 1 ? m.target : m.target.parentElement;
-        if (!el || done.has(el) || !/\d/.test(el.textContent)) return;
+        // Only short bits of text with a number in them (a price, "12 seats left"), not whole blocks
+        if (!el || done.has(el) || !/\d/.test(el.textContent) || el.textContent.trim().length > 60) return;
         let card = el;
         while (card.parentElement && card.parentElement !== g) card = card.parentElement;
         if (performance.now() - (born.get(card) || 0) < 1500) return; // still being drawn
@@ -145,7 +151,7 @@
 
   document.addEventListener('click', (e) => {
     const b = e.target.closest('button, .btn, [role="button"]');
-    if (b && b.closest('#product-grid, #upcoming-events-list, #event-dialog')) {
+    if (b && b.closest('#product-grid, #upcoming-events-list, #event-dialog, #event-detail')) {
       lastAdd = { x: e.clientX, y: e.clientY, t: performance.now(), el: b };
     }
   }, true);
