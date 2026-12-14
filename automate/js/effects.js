@@ -451,7 +451,7 @@
       anim(i, [{ transform: `scaleX(${fromRatio})` }, { transform: `scaleX(${toRatio})` }], { duration: ms });
     };
     const land = (word, thump) => {
-      stamp.textContent = word;
+      if (stamp.textContent !== word) stamp.textContent = word;
       stamp.classList.toggle('fx-stamp-part', word !== 'PAID');
       stamp.classList.add('on');
       if (thump) anim(stamp, [
@@ -466,8 +466,14 @@
     let prev = { name: '', paid: null, bal: null, ratio: 0 };
     let queued = false;
     new MutationObserver((muts) => {
-      // ignore our own count-up writes
-      if (muts.every((m) => { const dd = (m.target.nodeType === 1 ? m.target : m.target.parentElement)?.closest('dd'); return dd && written.get(dd) === dd.textContent; })) return;
+      // React only when the page itself writes a figure: ignore our own count-up
+      // writes and anything inside our stamp or progress bar.
+      const fromPage = muts.some((m) => {
+        const el = m.target.nodeType === 1 ? m.target : m.target.parentElement;
+        const dd = el && el.closest('dd');
+        return dd && card.contains(dd) && written.get(dd) !== dd.textContent;
+      });
+      if (!fromPage) return;
       if (queued) return; queued = true;
       queueMicrotask(() => {
         queued = false;
@@ -489,7 +495,7 @@
           countTo(dds.paid, prev.paid, paidT, 800);
           fill(prev.ratio, ratio, 800);
           countTo(dds.bal, prev.bal, balT, 800).then(() => {
-            if (performance.now() - stampWanted < 15000) { stampWanted = 0; land(bal <= 0 ? 'PAID' : 'RECEIVED', true); }
+            if (stampWanted && performance.now() - stampWanted < 15000) { stampWanted = 0; land(bal <= 0 ? 'PAID' : 'RECEIVED', true); }
           });
         }
         prev = { name, paid, bal, ratio };
