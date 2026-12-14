@@ -32,10 +32,23 @@
 
     <main>
         <section class="page-header">
+            <ol class="checkout-steps" aria-label="Order steps">
+                <li class="step-cart is-current" aria-current="step"><span>1</span>Cart</li>
+                <li class="step-details"><span>2</span>Details</li>
+                <li class="step-pay"><span>3</span>Pay</li>
+            </ol>
             <h1>Your cart</h1>
+            <p>Check your tickets, then continue to your details.</p>
         </section>
         <section class="section">
             <div id="cart-page" class="cart-page"></div>
+            <div class="secure-badge">
+                <span class="secure-icon" aria-hidden="true">&#128274;</span>
+                <div>
+                    <strong>Secure M-Pesa payment</strong>
+                    <small>You confirm with your own PIN on your phone. Money goes straight to the organiser.</small>
+                </div>
+            </div>
         </section>
     </main>
 
