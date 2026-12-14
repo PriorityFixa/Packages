@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Checkout | Amani Wanjiru</title>
+    <title>Checkout | Events and Tickets </title>
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -34,6 +34,11 @@
     <main>
 
         <section class="page-header">
+            <ol class="checkout-steps" aria-label="Order steps">
+                <li class="step-cart is-done"><span>1</span>Cart</li>
+                <li class="step-details is-current" aria-current="step"><span>2</span>Details</li>
+                <li class="step-pay"><span>3</span>Pay</li>
+            </ol>
             <h1>Complete your order</h1>
             <p>Check your details and review your tickets before paying.</p>
         </section>
@@ -68,6 +73,8 @@
                         </div>
 
                         <button type="submit" class="btn add-to-cart">Continue to payment</button>
+
+                        <p class="pay-note"><span aria-hidden="true">&#128274;</span> Secure M-Pesa payment. A prompt goes to your phone and you confirm with your PIN.</p>
 
                     </form>
 
