@@ -994,3 +994,25 @@ body:has(.payment-status.success) .checkout-steps .step-pay { background: #c3f1d
     .checkout-summary { position: static; order: -1; }
     .cart-page .cart-total strong { font-size: 32px; }
 }
+
+/* Sample notice under the header */
+.demo-banner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 12px;
+    padding: 10px var(--gutter);
+    background: var(--surface);
+    border-bottom: 1px solid var(--line);
+    font-size: 14px;
+    color: var(--muted);
+}
+.demo-banner p { margin: 0; }
+.demo-badge {
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: var(--ink);
+    color: #fff;
+    font-size: 12px;
+    font-weight: 500;
+}
