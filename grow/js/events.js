@@ -62,7 +62,7 @@ const EVENTS = [
         image: "https://images.pexels.com/photos/7551458/pexels-photo-7551458.jpeg?auto=compress&cs=tinysrgb&w=600&h=400&fit=crop",
         tickets: [
             { id: "single", name: "Single seat", price: 10, capacity: 40, sold: 31, note: "One person" },
-            { id: "team", name: "Team of five", price: 50, capacity: 8, sold: 3, note: "Five people, one booking" }
+            { id: "team", name: "Team of five", price: 10, capacity: 8, sold: 3, note: "Five people, one booking" }
         ]
     },
 

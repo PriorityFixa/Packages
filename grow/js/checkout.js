@@ -446,7 +446,7 @@ async function checkPaymentStatus(
             try {
 
                 localStorage.removeItem(
-                    "priorityfixa_cart"
+                    CART_STORAGE_KEY
                 );
 
             } catch (storageError) {
