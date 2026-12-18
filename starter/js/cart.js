@@ -2,7 +2,7 @@
    PRIORITYFIXA COMMERCE — CART
 ========================================================= */
 
-const CART_STORAGE_KEY = "priorityfixa_cart";
+const CART_STORAGE_KEY = "priorityfixa_cart_starter"; // one cart per sample, so carts don't mix
 
 
 /* =========================
