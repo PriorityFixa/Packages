@@ -4,6 +4,8 @@
    when a page opens and updates prices, seats and the cart to match.
    The prices written in products.js and events.js are only a fallback
    for when the Worker cannot be reached.
+   Events the owner adds in the dashboard also come from here: they are
+   added to EVENTS so every page shows them like the ones in events.js.
 ========================================================= */
 
 (function () {
@@ -11,10 +13,20 @@
     var API_URL = "https://priorityfixa-income-api.priorityfixa.workers.dev";
     var TIMEOUT_MS = 5000;
 
-    function apply(items) {
+    function apply(items, events) {
 
         var byId = {};
         var changed = false;
+
+        /* Events added in the owner dashboard */
+        if (typeof EVENTS !== "undefined" && Array.isArray(events)) {
+            events.forEach(function (event) {
+                if (!event || !event.id) { return; }
+                var at = EVENTS.findIndex(function (e) { return e.id === event.id; });
+                if (at === -1) { EVENTS.push(event); } else { EVENTS[at] = event; }
+                changed = true;
+            });
+        }
 
         items.forEach(function (item) { byId[item.id] = item; });
 
@@ -98,12 +110,20 @@
                 if (!data || !data.success || !Array.isArray(data.items)) {
                     throw new Error("Unexpected answer");
                 }
-                if (apply(data.items)) { redraw(); }
+                window.CATALOGUE_LOADED = true;
+                if (apply(data.items, data.events)) { redraw(); }
             })
             .catch(function (error) {
                 console.warn("Could not load current prices, using the saved ones:", error);
             })
-            .then(function () { if (timer) { clearTimeout(timer); } });
+            .then(function () {
+                if (timer) { clearTimeout(timer); }
+                if (!window.CATALOGUE_LOADED) {
+                    /* Could not reach the Worker: stop waiting and show what we have */
+                    window.CATALOGUE_LOADED = true;
+                    redraw();
+                }
+            });
     }
 
     load();

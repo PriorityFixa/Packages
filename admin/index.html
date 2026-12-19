@@ -65,6 +65,20 @@
         .total td { font-weight: 600; }
         .tag { padding: 1px 8px; border-radius: 999px; font-size: 12px; background: var(--surface); }
         .tag.paid { background: #eef7f1; color: #1f5a37; } .tag.failed { background: #fbf0ee; color: #7d2f26; }
+        textarea { padding: 9px 12px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--bg); color: var(--ink); font: inherit; font-size: 15px; resize: vertical; }
+        textarea:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px rgba(31,78,95,.15); }
+        .ev-form { max-width: 760px; margin-bottom: 16px; padding: 16px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); }
+        .ev-form h3 { font-size: 16px; font-weight: 600; margin-bottom: 12px; }
+        .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0 12px; }
+        .check { display: flex; align-items: center; gap: 8px; font-size: 14px; margin-bottom: 12px; }
+        .tk-row { display: grid; grid-template-columns: 2fr 1fr 1fr 2fr auto; gap: 8px; align-items: end; margin-bottom: 8px; }
+        .tk-row label { font-size: 12px; color: var(--muted); display: block; }
+        .tk-row input { width: 100%; }
+        .tk-row .sold { font-size: 12px; color: var(--muted); }
+        .ev-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+        .ev-btns { display: flex; gap: 6px; }
+        .tag.hidden-ev { background: #f4efe3; color: #6b5317; }
+        @media (max-width: 760px) { .grid2 { grid-template-columns: 1fr; } .tk-row { grid-template-columns: 1fr 1fr; } }
         @media (max-width: 760px) { .tiles { grid-template-columns: repeat(2, 1fr); } }
     </style>
 </head>
@@ -125,6 +139,41 @@
         </section>
 
         <section id="tab-events" hidden>
+            <div class="head">
+                <h2>Your events</h2>
+                <button class="btn btn-primary btn-small" id="ev-add">Add an event</button>
+            </div>
+            <p class="hint" style="margin-bottom:10px">Events you add here appear on your Events page straight away and can be paid for by M-Pesa. Hide an event to stop selling it without deleting it.</p>
+
+            <form class="ev-form" id="ev-form" hidden novalidate>
+                <h3 id="ev-form-title">Add an event</h3>
+                <div class="field"><label for="ev-title">Event name</label><input id="ev-title" maxlength="120" required placeholder="Leadership Masterclass"></div>
+                <div class="grid2">
+                    <div class="field"><label for="ev-date">Date</label><input type="date" id="ev-date" required></div>
+                    <div class="field"><label for="ev-time">Time</label><input id="ev-time" maxlength="60" placeholder="9:00 AM – 1:00 PM"></div>
+                </div>
+                <div class="field"><label for="ev-venue">Venue</label><input id="ev-venue" maxlength="120" placeholder="Sarit Centre, Nairobi"></div>
+                <label class="check"><input type="checkbox" id="ev-online"> Online event (the join link is sent after registration)</label>
+                <div class="field"><label for="ev-desc">What is it about?</label><textarea id="ev-desc" rows="3" maxlength="2000"></textarea></div>
+                <div class="field">
+                    <label for="ev-image">Photo link (optional)</label>
+                    <input id="ev-image" maxlength="500" placeholder="https://images.pexels.com/photos/...">
+                    <span class="hint">Paste a link to a photo that starts with https://. Leave empty to use a standard event photo.</span>
+                </div>
+                <div class="field" style="margin-bottom:4px"><label>Tickets</label><span class="hint">Price in KES; 0 makes it a free RSVP. Seats is how many of that ticket you can sell.</span></div>
+                <div id="ev-tickets"></div>
+                <button class="btn btn-small" type="button" id="ev-add-ticket">Add another ticket type</button>
+                <label class="check" style="margin-top:12px"><input type="checkbox" id="ev-active" checked> Show on my Events page</label>
+                <div class="ev-actions">
+                    <button class="btn btn-primary" type="submit" id="ev-save">Save event</button>
+                    <button class="btn" type="button" id="ev-cancel">Cancel</button>
+                </div>
+                <p class="hint" id="ev-msg" role="status" style="margin-top:8px"></p>
+            </form>
+
+            <div class="wrap"><table><thead><tr><th>Date</th><th>Event</th><th>Tickets</th><th class="num">Sold</th><th>Status</th><th></th></tr></thead><tbody id="ev-body"></tbody></table></div>
+            <p class="hint" style="margin-top:8px" id="ev-note"></p>
+
             <div class="head"><h2>Check in at the door</h2></div>
             <form class="panel checkin" id="ci-form">
                 <label for="ci-q">Ticket number, or scan the QR code with your phone camera and paste the link</label>
@@ -255,7 +304,8 @@
         payment_failed: 'Payment failed', old_prompt_failed: 'Earlier prompt cancelled', amount_mismatch: 'Wrong amount paid',
         extra_payment: 'Paid twice: refund', duplicate_ignored: 'Repeat ignored', receipt_added: 'Receipt number added',
         ticket_created: 'Ticket created', ticket_emailed: 'Ticket emailed', receipt_emailed: 'Receipt emailed',
-        email_failed: 'Email failed', checkin: 'Checked in', checkin_refused: 'Check-in refused', students_uploaded: 'Students uploaded'
+        email_failed: 'Email failed', checkin: 'Checked in', checkin_refused: 'Check-in refused', students_uploaded: 'Students uploaded',
+        event_added: 'Event added', event_updated: 'Event changed', event_deleted: 'Event deleted', rate_limited: 'Too many attempts'
     };
     function eventName(t) { return EVENT_NAMES[t] || t; }
     function fmtTime(iso) { return iso ? new Date(iso).toLocaleString('en-KE', { dateStyle: 'medium', timeStyle: 'medium' }) : ''; }
@@ -346,9 +396,9 @@
 
     function load() {
         $('updated').textContent = 'Loading...';
-        return Promise.all([get('/admin/summary'), get('/reports/school'), get('/admin/log')]).then(function (r) {
-            data = r[0]; school = r[1]; logData = r[2].events || [];
-            renderOverview(); renderOrders(); renderEvents(); renderSchool(); renderLog();
+        return Promise.all([get('/admin/summary'), get('/reports/school'), get('/admin/log'), get('/admin/events')]).then(function (r) {
+            data = r[0]; school = r[1]; logData = r[2].events || []; ownerEvents = r[3];
+            renderOverview(); renderOrders(); renderEvents(); renderSchool(); renderLog(); renderOwnerEvents();
             $('updated').textContent = 'Updated ' + new Date().toLocaleTimeString('en-KE');
         });
     }
@@ -396,6 +446,152 @@
                 $('tab-' + b.getAttribute('data-tab')).hidden = !on;
             });
         });
+    });
+
+    /* ---------- your events: add, edit, hide, delete ---------- */
+    var ownerEvents = { events: [], samples: [] }, editing = null;
+
+    function fmtDate(d) { return d ? new Date(d + 'T00:00:00').toLocaleDateString('en-KE', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' }) : ''; }
+    function todayISO() { var n = new Date(); return n.getFullYear() + '-' + String(n.getMonth() + 1).padStart(2, '0') + '-' + String(n.getDate()).padStart(2, '0'); }
+
+    function renderOwnerEvents() {
+        var b = $('ev-body'); clear(b);
+        var list = ownerEvents.events || [];
+        if (!list.length) emptyRow(b, 6, 'No events added yet. Press "Add an event" to put your first one on the site.');
+        var today = todayISO();
+        list.forEach(function (ev) {
+            var sold = 0, seats = 0;
+            ev.tickets.forEach(function (t) { sold += t.sold; seats += t.capacity; });
+            var tr = document.createElement('tr');
+            function td(text, cls) { var c = document.createElement('td'); c.textContent = text; if (cls) c.className = cls; tr.appendChild(c); return c; }
+            td(fmtDate(ev.date));
+            td(ev.title).className = 'wrapcell';
+            td(ev.tickets.map(function (t) { return t.name + ' ' + (t.price ? kes(t.price) : 'Free'); }).join(', ')).className = 'wrapcell';
+            td(sold + ' of ' + seats, 'num');
+            var st = td(''), tag = document.createElement('span');
+            var past = ev.date < today;
+            tag.className = 'tag ' + (ev.active === false ? 'hidden-ev' : past ? '' : 'paid');
+            tag.textContent = ev.active === false ? 'Hidden' : past ? 'Ended' : 'On sale';
+            st.appendChild(tag);
+            var act = td(''), box = document.createElement('div'); box.className = 'ev-btns';
+            function btn(label, fn) { var x = document.createElement('button'); x.type = 'button'; x.className = 'btn btn-small'; x.textContent = label; x.addEventListener('click', fn); box.appendChild(x); return x; }
+            btn('Edit', function () { openForm(ev); });
+            btn(ev.active === false ? 'Show' : 'Hide', function (e) { saveEvent(Object.assign({}, ev, { active: ev.active === false }), e.target); });
+            if (sold === 0) btn('Delete', function (e) { deleteEvent(ev, e.target); });
+            act.appendChild(box);
+            b.appendChild(tr);
+        });
+        var samples = ownerEvents.samples || [];
+        $('ev-note').className = 'hint';
+        $('ev-note').textContent = (list.length >= (ownerEvents.max || 100) ? 'You have reached the limit of ' + ownerEvents.max + ' events. Delete an old one to add more. ' : '') +
+            (samples.length ? 'The ' + samples.length + ' sample tickets already on the page (like ' + samples[0].name + ') are set in the Worker code, not here.' : '');
+    }
+
+    function ticketRow(t) {
+        var row = document.createElement('div'); row.className = 'tk-row';
+        if (t && t.id) row.dataset.id = t.id;
+        function cell(label, type, value, attrs) {
+            var w = document.createElement('div'), l = document.createElement('label'), i = document.createElement('input');
+            l.textContent = label; i.type = type; i.value = value == null ? '' : value;
+            Object.keys(attrs || {}).forEach(function (k) { i.setAttribute(k, attrs[k]); });
+            l.appendChild(i); w.appendChild(l); row.appendChild(w); return i;
+        }
+        cell('Ticket name', 'text', t ? t.name : '', { maxlength: 60, placeholder: 'Standard', 'data-k': 'name' });
+        cell('Price (KES)', 'number', t ? t.price : '', { min: 0, step: 1, placeholder: '1500', 'data-k': 'price' });
+        var seats = cell('Seats', 'number', t ? t.capacity : '', { min: Math.max(1, (t && t.sold) || 0), step: 1, placeholder: '100', 'data-k': 'capacity' });
+        cell('Note (optional)', 'text', t ? t.note : '', { maxlength: 80, placeholder: 'Full access', 'data-k': 'note' });
+        var w = document.createElement('div');
+        if (t && t.sold) {
+            var s = document.createElement('span'); s.className = 'sold'; s.textContent = t.sold + ' sold'; w.appendChild(s);
+            seats.title = 'At least ' + t.sold + ', because that many are sold';
+        } else {
+            var rm = document.createElement('button'); rm.type = 'button'; rm.className = 'btn btn-small'; rm.textContent = 'Remove';
+            rm.addEventListener('click', function () { if ($('ev-tickets').children.length > 1) row.remove(); });
+            w.appendChild(rm);
+        }
+        row.appendChild(w);
+        $('ev-tickets').appendChild(row);
+    }
+
+    function openForm(ev) {
+        editing = ev || null;
+        $('ev-form-title').textContent = ev ? 'Edit ' + ev.title : 'Add an event';
+        $('ev-title').value = ev ? ev.title : '';
+        $('ev-date').value = ev ? ev.date : '';
+        $('ev-time').value = ev ? ev.time : '';
+        $('ev-venue').value = ev ? (ev.isOnline && ev.venueName === 'Online' ? '' : ev.venueName) : '';
+        $('ev-online').checked = !!(ev && ev.isOnline);
+        $('ev-desc').value = ev ? ev.description : '';
+        $('ev-image').value = ev && ev.image && ev.image.indexOf('/2774556/') === -1 ? ev.image : '';
+        $('ev-active').checked = !ev || ev.active !== false;
+        clear($('ev-tickets'));
+        (ev ? ev.tickets : [null]).forEach(ticketRow);
+        $('ev-msg').textContent = ''; $('ev-msg').className = 'hint';
+        $('ev-form').hidden = false;
+        $('ev-title').focus();
+    }
+
+    function formData() {
+        var tickets = [];
+        Array.prototype.forEach.call($('ev-tickets').children, function (row) {
+            var t = { id: row.dataset.id || undefined };
+            row.querySelectorAll('input[data-k]').forEach(function (i) { t[i.getAttribute('data-k')] = i.value.trim(); });
+            if (!t.name && !t.price && !t.capacity && !t.note) return;   // empty row
+            t.price = t.price === '' ? NaN : Number(t.price);
+            t.capacity = t.capacity === '' ? NaN : Number(t.capacity);
+            tickets.push(t);
+        });
+        return {
+            id: editing ? editing.id : undefined,
+            title: $('ev-title').value.trim(), date: $('ev-date').value, time: $('ev-time').value.trim(),
+            venueName: $('ev-venue').value.trim(), isOnline: $('ev-online').checked,
+            description: $('ev-desc').value.trim(), image: $('ev-image').value.trim(),
+            active: $('ev-active').checked, tickets: tickets
+        };
+    }
+
+    function saveEvent(body, button) {
+        if (button) button.disabled = true;
+        return post('/admin/events', body).then(function () {
+            return get('/admin/events').then(function (d) { ownerEvents = d; renderOwnerEvents(); });
+        }).then(function () {
+            return get('/admin/summary').then(function (d) { data = d; renderOverview(); renderEvents(); });
+        }).catch(function (err) { alertMsg(err.message); })
+          .then(function () { if (button) button.disabled = false; });
+    }
+    function alertMsg(text) { $('ev-note').className = 'hint error'; $('ev-note').textContent = text; }
+
+    function deleteEvent(ev, button) {
+        if (!window.confirm('Delete "' + ev.title + '"? It disappears from your Events page. This cannot be undone.')) return;
+        button.disabled = true;
+        post('/admin/events/delete', { id: ev.id }).then(function () {
+            return get('/admin/events').then(function (d) { ownerEvents = d; $('ev-note').className = 'hint'; renderOwnerEvents(); });
+        }).catch(function (err) { button.disabled = false; alertMsg(err.message); });
+    }
+
+    $('ev-add').addEventListener('click', function () { openForm(null); });
+    $('ev-add-ticket').addEventListener('click', function () {
+        if ($('ev-tickets').children.length >= 6) { $('ev-msg').textContent = 'Up to 6 ticket types.'; return; }
+        ticketRow(null);
+    });
+    $('ev-cancel').addEventListener('click', function () { $('ev-form').hidden = true; editing = null; });
+    $('ev-form').addEventListener('submit', function (e) {
+        e.preventDefault();
+        var body = formData();
+        var msg = $('ev-msg'); msg.className = 'hint error';
+        if (!body.title) { msg.textContent = 'Give the event a name.'; return; }
+        if (!body.date) { msg.textContent = 'Choose the event date.'; return; }
+        if (!body.venueName && !body.isOnline) { msg.textContent = 'Add the venue, or tick Online event.'; return; }
+        if (!body.tickets.length) { msg.textContent = 'Add at least one ticket type.'; return; }
+        msg.className = 'hint'; msg.textContent = 'Saving...';
+        $('ev-save').disabled = true;
+        post('/admin/events', body).then(function (d) {
+            $('ev-form').hidden = true; editing = null;
+            $('ev-note').className = 'hint';
+            return get('/admin/events').then(function (r) { ownerEvents = r; renderOwnerEvents(); $('ev-note').textContent = 'Saved "' + d.event.title + '". It is ' + (d.event.active === false ? 'hidden from' : 'now on') + ' your Events page.'; })
+                .then(function () { return get('/admin/summary'); }).then(function (s) { data = s; renderOverview(); renderEvents(); });
+        }).catch(function (err) { msg.className = 'hint error'; msg.textContent = err.message; })
+          .then(function () { $('ev-save').disabled = false; });
     });
 
     /* ---------- door check-in ---------- */
