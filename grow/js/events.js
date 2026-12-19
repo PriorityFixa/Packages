@@ -756,10 +756,204 @@ function showFreeConfirmation(container, event, quantity, attendee) {
 
 
 /* =========================
+   NEXT EVENT SPOTLIGHT
+   A big, eye-catching panel for the soonest upcoming event,
+   with a live countdown to its start time (Nairobi time).
+========================= */
+
+const EVENT_TIMEZONE_OFFSET = "+03:00"; // EDIT: your events' time zone (Nairobi is UTC+3)
+
+let nextEventTimer = null;
+
+function getNextEvent() {
+
+    return EVENTS
+        .filter(event => !isPastEvent(event))
+        .sort((a, b) => a.date.localeCompare(b.date))[0] || null;
+}
+
+/* "9:00 AM – 1:00 PM" -> the start as a real moment in time */
+function eventStartTime(event) {
+
+    const match = String(event.time || "").match(/(\d{1,2})(?::(\d{2}))?\s*(AM|PM)?/i);
+
+    let hours = 0;
+    let minutes = 0;
+
+    if (match) {
+        hours = Number(match[1]);
+        minutes = Number(match[2] || 0);
+        if (match[3]) {
+            hours = (hours % 12) + (match[3].toUpperCase() === "PM" ? 12 : 0);
+        }
+    }
+
+    const hh = String(hours).padStart(2, "0");
+    const mm = String(minutes).padStart(2, "0");
+
+    return new Date(`${event.date}T${hh}:${mm}:00${EVENT_TIMEZONE_OFFSET}`);
+}
+
+function formatLongDate(dateStr) {
+
+    return new Date(dateStr + "T00:00:00").toLocaleDateString("en-KE", {
+        weekday: "long",
+        day: "numeric",
+        month: "long",
+        year: "numeric"
+    });
+}
+
+function seatTotals(event) {
+
+    const tickets = getTickets(event);
+
+    if (tickets.some(t => ticketSeatsLeft(t) === Infinity)) {
+        return null;
+    }
+
+    const capacity = tickets.reduce((sum, t) => sum + Number(t.capacity || 0), 0);
+    const sold = tickets.reduce((sum, t) => sum + Math.min(Number(t.sold || 0), Number(t.capacity || 0)), 0);
+
+    return capacity > 0 ? { capacity, sold, percent: Math.round((sold / capacity) * 100) } : null;
+}
+
+function renderNextEvent(targetId = "next-event") {
+
+    const container = document.getElementById(targetId);
+
+    if (!container || typeof EVENTS === "undefined") {
+        return;
+    }
+
+    if (nextEventTimer) {
+        clearInterval(nextEventTimer);
+        nextEventTimer = null;
+    }
+
+    const event = getNextEvent();
+
+    if (!event) {
+        container.hidden = true;
+        container.innerHTML = "";
+        return;
+    }
+
+    container.hidden = false;
+
+    const seats = seatsInfo(event);
+    const totals = seatTotals(event);
+    const tickets = getTickets(event);
+    const allFree = tickets.every(t => Number(t.price) === 0);
+    const priceLabel = allFree ? "Free" : `From ${formatPrice(lowestPrice(event))}`;
+
+    let actionLabel = allFree ? "Reserve your seat" : "Get your ticket";
+    if (seats.soldOut) {
+        actionLabel = "Join the waiting list";
+    }
+
+    const link = `event-detail.html?id=${encodeURIComponent(event.id)}`;
+
+    container.innerHTML = `
+
+        <article class="next-event-card">
+
+            <a class="next-event-media" href="${link}" tabindex="-1" aria-hidden="true">
+                <img src="${event.image}" alt="">
+                <span class="next-event-flag"><span class="next-event-pulse"></span>Next up</span>
+            </a>
+
+            <div class="next-event-body">
+
+                <p class="next-event-when" data-next-when>${formatLongDate(event.date)}</p>
+
+                <h2 class="next-event-title">
+                    <a href="${link}">${escapeHtml(event.title)}</a>
+                </h2>
+
+                <p class="next-event-desc">${escapeHtml(event.description || "")}</p>
+
+                <ul class="next-event-facts">
+                    <li><span aria-hidden="true">🕘</span> ${escapeHtml(event.time || "")}</li>
+                    <li><span aria-hidden="true">${event.isOnline ? "💻" : "📍"}</span> ${escapeHtml(event.venueName || "")}</li>
+                </ul>
+
+                <div class="next-event-countdown" data-countdown role="timer" aria-label="Time until the event starts">
+                    <div><strong data-unit="days">0</strong><span>days</span></div>
+                    <div><strong data-unit="hours">00</strong><span>hrs</span></div>
+                    <div><strong data-unit="minutes">00</strong><span>min</span></div>
+                    <div><strong data-unit="seconds">00</strong><span>sec</span></div>
+                </div>
+
+                ${totals ? `
+                    <div class="next-event-seats${seats.low ? " is-low" : ""}${seats.soldOut ? " is-full" : ""}">
+                        <div class="next-event-bar"><span style="width:${totals.percent}%"></span></div>
+                        <p>${seats.soldOut ? "Sold out" : `${totals.percent}% booked · ${seats.text}`}</p>
+                    </div>
+                ` : ""}
+
+                <div class="next-event-cta">
+                    <a class="btn next-event-btn" href="${link}">${actionLabel} &rarr;</a>
+                    <span class="next-event-price">${priceLabel}</span>
+                </div>
+
+            </div>
+
+        </article>
+
+    `;
+
+    const start = eventStartTime(event);
+    const countdown = container.querySelector("[data-countdown]");
+    const when = container.querySelector("[data-next-when]");
+    const units = {};
+
+    countdown.querySelectorAll("[data-unit]").forEach(el => { units[el.dataset.unit] = el; });
+
+    function tick() {
+
+        const ms = start.getTime() - Date.now();
+
+        if (ms <= 0) {
+            countdown.innerHTML = `<p class="next-event-live"><span class="next-event-pulse"></span>Happening today</p>`;
+            when.textContent = "Today";
+            clearInterval(nextEventTimer);
+            nextEventTimer = null;
+            return;
+        }
+
+        const totalSeconds = Math.floor(ms / 1000);
+        const days = Math.floor(totalSeconds / 86400);
+
+        units.days.textContent = days;
+        units.hours.textContent = String(Math.floor(totalSeconds / 3600) % 24).padStart(2, "0");
+        units.minutes.textContent = String(Math.floor(totalSeconds / 60) % 60).padStart(2, "0");
+        units.seconds.textContent = String(totalSeconds % 60).padStart(2, "0");
+
+        const calendarDays = Math.round(
+            (new Date(event.date + "T00:00:00") - new Date(todayISO() + "T00:00:00")) / 86400000
+        );
+        const prefix = calendarDays <= 0 ? "Today" : (calendarDays === 1 ? "Tomorrow" : `In ${calendarDays} days`);
+        when.textContent = `${prefix} · ${formatLongDate(event.date)}`;
+    }
+
+    tick();
+
+    if (countdown.querySelector("[data-unit]")) {
+        nextEventTimer = setInterval(tick, 1000);
+    }
+}
+
+
+/* =========================
    INITIALIZE
 ========================= */
 
 function renderEventsOnPage() {
+
+    if (document.getElementById("next-event")) {
+        renderNextEvent("next-event");
+    }
 
     if (document.getElementById("events-list")) {
         renderEventList("events-list");
