@@ -226,6 +226,12 @@ function getEventFromQuery() {
         return found;
     }
 
+    /* Events added in the owner dashboard arrive a moment later from the Worker
+       (js/catalogue.js). Wait for them before falling back to another event. */
+    if (id && !window.CATALOGUE_LOADED) {
+        return null;
+    }
+
     return EVENTS.find(event => !isPastEvent(event)) || EVENTS[0];
 }
 
@@ -427,6 +433,11 @@ function renderEventDetail() {
 
     const event = getEventFromQuery();
 
+    if (!event) {
+        container.innerHTML = `<p class="empty-note">Loading event…</p>`;
+        return;
+    }
+
     const past = isPastEvent(event);
 
     const tickets = getTickets(event);
@@ -444,9 +455,16 @@ function renderEventDetail() {
                 src="https://www.openstreetmap.org/export/embed.html?bbox=${event.lng - 0.01}%2C${event.lat - 0.01}%2C${event.lng + 0.01}%2C${event.lat + 0.01}&marker=${event.lat}%2C${event.lng}"
             ></iframe>
         `
-        : `
+        : event.isOnline
+        ? `
             <div class="event-online-note">
                 This is an online event. The join link will be sent after registration.
+            </div>
+        `
+        : `
+            <div class="event-online-note">
+                Venue: ${escapeHtml(event.venueName)} ·
+                <a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(event.venueName)}" target="_blank" rel="noopener">Open in Maps</a>
             </div>
         `;
 
