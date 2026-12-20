@@ -1,0 +1,92 @@
+/* WhatsApp Cloud API: send texts, reply buttons (max 3) and lists (max 10 rows);
+   check webhook signatures; read incoming messages. */
+
+const cut = (s, n) => (s.length > n ? s.slice(0, n - 1) + "…" : s);
+
+export function createWhatsApp(env, log = console.log) {
+    const version = env.GRAPH_API_VERSION || "v26.0";
+
+    async function send(to, payload) {
+        const body = { messaging_product: "whatsapp", recipient_type: "individual", to, ...payload };
+        if (env.WHATSAPP_MODE === "console") { log(JSON.stringify(body)); return; }
+        const res = await fetch(`https://graph.facebook.com/${version}/${env.WHATSAPP_PHONE_NUMBER_ID}/messages`, {
+            method: "POST",
+            headers: { Authorization: "Bearer " + env.WHATSAPP_TOKEN, "Content-Type": "application/json" },
+            body: JSON.stringify(body)
+        });
+        if (!res.ok) throw new Error(`WhatsApp send failed (${res.status}): ${await res.text()}`);
+    }
+
+    return {
+        text: (to, text) => send(to, { type: "text", text: { body: cut(text, 4096), preview_url: true } }),
+
+        buttons: (to, text, buttons) => send(to, {
+            type: "interactive",
+            interactive: {
+                type: "button",
+                body: { text: cut(text, 1024) },
+                action: { buttons: buttons.slice(0, 3).map(b => ({ type: "reply", reply: { id: b.id, title: cut(b.title, 20) } })) }
+            }
+        }),
+
+        list: (to, text, buttonLabel, sectionTitle, rows) => send(to, {
+            type: "interactive",
+            interactive: {
+                type: "list",
+                body: { text: cut(text, 4096) },
+                action: {
+                    button: cut(buttonLabel, 20),
+                    sections: [{
+                        title: cut(sectionTitle, 24),
+                        rows: rows.slice(0, 10).map(r => ({
+                            id: r.id, title: cut(r.title, 24),
+                            ...(r.description ? { description: cut(r.description, 72) } : {})
+                        }))
+                    }]
+                }
+            }
+        })
+    };
+}
+
+// Checks Meta's X-Hub-Signature-256 header against the raw body.
+export async function validSignature(rawBody, header, appSecret) {
+    if (!appSecret) return false;
+    if (!header || !header.startsWith("sha256=")) return false;
+    const key = await crypto.subtle.importKey("raw", new TextEncoder().encode(appSecret),
+        { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+    const sig = new Uint8Array(await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(rawBody)));
+    const expected = [...sig].map(b => b.toString(16).padStart(2, "0")).join("");
+    return safeEqual(header.slice(7), expected);
+}
+
+export function safeEqual(a, b) {
+    a = String(a); b = String(b);
+    if (a.length !== b.length) return false;
+    let diff = 0;
+    for (let i = 0; i < a.length; i++) diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
+    return diff === 0;
+}
+
+// One webhook body -> [{ id, from, name, text, replyId }]
+export function parseIncoming(body) {
+    const out = [];
+    for (const entry of (body && body.entry) || []) {
+        for (const change of entry.changes || []) {
+            const value = change.value || {};
+            const names = {};
+            for (const c of value.contacts || []) names[c.wa_id] = c.profile && c.profile.name;
+            for (const m of value.messages || []) {
+                const msg = { id: m.id, from: m.from, name: names[m.from], text: "", replyId: "" };
+                if (m.type === "text") msg.text = (m.text && m.text.body) || "";
+                else if (m.type === "interactive") {
+                    const r = (m.interactive && (m.interactive.button_reply || m.interactive.list_reply)) || {};
+                    msg.replyId = r.id || "";
+                    msg.text = r.title || "";
+                } else if (m.type === "button") msg.text = (m.button && m.button.text) || "";
+                out.push(msg);
+            }
+        }
+    }
+    return out;
+}

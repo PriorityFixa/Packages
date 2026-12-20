@@ -1,0 +1,31 @@
+# WhatsApp Shop - Cloudflare Worker settings. Setup steps: README.md
+name = "whatsapp-shop"
+main = "src/index.js"
+compatibility_date = "2026-12-01"
+
+# Ask Safaricom every minute about payments whose callback never arrived.
+[triggers]
+crons = ["* * * * *"]
+
+# Orders and chats. Create it once with:  npx wrangler d1 create whatsapp-shop
+# then paste the database_id it prints below.
+[[d1_databases]]
+binding = "DB"
+database_name = "whatsapp-shop"
+database_id = "55fdf517-86bb-4427-b125-7a98d0a53983"
+
+[vars]
+BUSINESS_NAME = "PriorityFixa"
+GRAPH_API_VERSION = "v26.0"
+# "https://sandbox.safaricom.co.ke" for testing, "https://api.safaricom.co.ke" for real money
+MPESA_BASE_URL = "https://sandbox.safaricom.co.ke"
+# CustomerPayBillOnline (Paybill) or CustomerBuyGoodsOnline (Till; then also set MPESA_PARTY_B to the till number)
+MPESA_TRANSACTION_TYPE = "CustomerPayBillOnline"
+MPESA_PARTY_B = ""
+# "true" fakes every payment as paid after 3 seconds (for trying the chat without M-Pesa)
+MPESA_MOCK = "false"
+
+# Secrets: set each with  npx wrangler secret put NAME  (or in the dashboard: Settings > Variables and Secrets)
+#   MPESA_CONSUMER_KEY, MPESA_CONSUMER_SECRET, MPESA_SHORTCODE, MPESA_PASSKEY   (same as the Commerce API Worker)
+#   CALLBACK_SECRET, ADMIN_TOKEN
+#   WHATSAPP_TOKEN, WHATSAPP_PHONE_NUMBER_ID, WHATSAPP_VERIFY_TOKEN, WHATSAPP_APP_SECRET

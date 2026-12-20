@@ -1,0 +1,11 @@
+# Copy to .dev.vars for `npm run dev` on your computer. Never commit .dev.vars.
+MPESA_CONSUMER_KEY=
+MPESA_CONSUMER_SECRET=
+MPESA_SHORTCODE=174379
+MPESA_PASSKEY=bfb279f9aa9bdbcf158e97dd71a467cd2e0c893059b10f78e6b72ada1ed2c919
+CALLBACK_SECRET=any-long-random-text
+ADMIN_TOKEN=another-long-random-text
+WHATSAPP_TOKEN=
+WHATSAPP_PHONE_NUMBER_ID=
+WHATSAPP_VERIFY_TOKEN=any-random-text
+WHATSAPP_APP_SECRET=
