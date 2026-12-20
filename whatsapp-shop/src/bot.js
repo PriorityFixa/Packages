@@ -28,7 +28,7 @@ const showPhone = (p) => "0" + p.slice(3);
 const niceDate = (d) => new Date(d + "T00:00:00Z").toLocaleDateString("en-KE", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
 
 /* deps: { db, wa, mpesa, businessName, log, defer } — defer(promise) keeps work running after the reply */
-export function createBot({ db, wa, mpesa, businessName = "our shop", publicUrl = "", catalogId = "", log = console, defer = () => {} }) {
+export function createBot({ db, wa, mpesa, businessName = "our shop", publicUrl = "", catalogId = "", flowId = "", flowDraft = false, log = console, defer = () => {} }) {
     // Picture address: a full https link, or a file name in public/images/ served by this Worker.
     const picture = (name) => !name ? undefined
         : /^https:\/\//.test(name) ? name
@@ -36,7 +36,7 @@ export function createBot({ db, wa, mpesa, businessName = "our shop", publicUrl 
 
     /* ---------- entry points ---------- */
 
-    async function handleMessage({ from, name, text, replyId, order }) {
+    async function handleMessage({ from, name, text, replyId, order, flow }) {
         const s = await db.getSession(from);
         if (name) s.name = name;
         const input = String(replyId || text || "").trim();
@@ -51,6 +51,7 @@ export function createBot({ db, wa, mpesa, businessName = "our shop", publicUrl 
                 await wa.text(from, "Cancelled. Nothing was charged.");
                 return await mainMenu(from, s);
             }
+            if (flow) return await placeFlowOrder(from, s, flow);
             if (order) return await placeCatalogOrder(from, s, order);
             if (replyId) return await onButton(from, s, replyId);
             return await onTyped(from, s, input);
@@ -170,9 +171,26 @@ export function createBot({ db, wa, mpesa, businessName = "our shop", publicUrl 
     /* ---------- screens ---------- */
 
     async function mainMenu(from, s) {
+        let flowFailed = false;
         const hello = s.name ? `👋 Hi ${s.name.split(" ")[0]}! ` : "👋 Hi! ";
         const count = s.cart.reduce((n, l) => n + l.qty, 0);
         const cartNote = count ? `\n\n🛒 You have *${count} item(s)* in your cart.` : "";
+        if (flowId) {
+            // App-like front: one tap opens the order form.
+            try {
+                await wa.flow(from, `${hello}Welcome to ${businessName}.\n\nTap *Order now* to pick an item or event ticket and pay with M-Pesa in one screen.`,
+                    flowId, "🛒 Order now", "ORDER", picture(catalog.logo), flowDraft);
+            } catch (err) {
+                // If Meta refuses the form, keep the shop usable with the normal menu.
+                log.error("Order now form failed: " + err.message);
+                flowFailed = true;
+            }
+            if (!flowFailed) return wa.buttons(from, `Or browse step by step:${cartNote}`, [
+                { id: "SHOP", title: "🛍️ Shop items" },
+                { id: "EVENTS", title: "🎟️ Events" },
+                count ? { id: "CART", title: "🛒 View cart" } : { id: "ORDERS", title: "📦 My orders" }
+            ]);
+        }
         return wa.buttons(from,
             `${hello}Welcome to ${businessName}.\n\n🛍️ Buy items\n🎟️ Register for events\n📲 Pay safely with M-Pesa${cartNote}\n\n*What would you like to do?*`,
             [
@@ -313,6 +331,43 @@ export function createBot({ db, wa, mpesa, businessName = "our shop", publicUrl 
             { id: "SHOP", title: "Add more" },
             { id: "CLEAR", title: "Empty cart" }
         ]);
+    }
+
+    // Answers from the "Order now" form: item "P:<product id>" or "T:<event id>|<ticket id>", qty, phone, attendee.
+    // Prices come from catalog.js, never from the form.
+    async function placeFlowOrder(from, s, f) {
+        reset(s);
+        const item = String(f.item || "");
+        const qty = parseInt(String(f.qty || "1"), 10);
+        if (!Number.isInteger(qty) || qty < 1 || qty > MAX_QTY) {
+            return wa.text(from, `Please choose a quantity from 1 to ${MAX_QTY}. Type *menu* to try again.`);
+        }
+        const typed = String(f.phone || "").trim();
+        const phone = typed ? normalizePhone(typed) : normalizePhone(from);
+        if (typed && !phone) return wa.text(from, "That M-Pesa number doesn't look right. Type *menu* to try again.");
+
+        if (item.startsWith("P:")) {
+            const p = findProduct(item.slice(2));
+            if (!p) return wa.text(from, "That item is no longer available. Type *menu* to start again.");
+            s.checkout = { kind: "shop", items: [{ id: p.id, name: p.name, price: p.price, qty }],
+                total: p.price * qty, summary: `${qty} × ${p.name}` };
+        } else if (item.startsWith("T:")) {
+            const [eventId, ticketId] = item.slice(2).split("|");
+            const e = findEvent(eventId);
+            const t = findTicket(e, ticketId);
+            if (!t) return wa.text(from, "That ticket is no longer available. Type *menu* to start again.");
+            const left = await seatsLeft(e, t);
+            if (qty > left) return wa.text(from, left > 0 ? `Only ${left} seat(s) left for ${t.name}. Type *menu* to try again.` : `Sorry, ${t.name} is sold out. Type *menu* to pick another.`);
+            const attendee = String(f.attendee || "").trim().slice(0, 60) || s.name || "Guest";
+            s.checkout = { kind: "event", eventId, ticketId, qty, attendee, total: t.price * qty,
+                summary: `${qty} × ${e.title} (${t.name})\nName: ${attendee}` };
+        } else {
+            return wa.text(from, "Please pick an item or ticket. Type *menu* to try again.");
+        }
+        if (s.checkout.total === 0) return pay(from, s, null);
+        if (!phone) return confirm(from, s);
+        s.checkout.phone = phone;
+        return pay(from, s, phone);
     }
 
     // A cart sent from the WhatsApp catalogue. Prices come from catalog.js, never from the message.

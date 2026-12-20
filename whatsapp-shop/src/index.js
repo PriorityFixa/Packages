@@ -68,7 +68,14 @@ export default {
                 const db = createDb(env.DB);
                 // Answer Meta at once; handle the messages in the background.
                 ctx.waitUntil((async () => {
-                    for (const msg of parseIncoming(JSON.parse(raw))) {
+                    const body = JSON.parse(raw);
+                    // Meta reports messages it could not deliver; show why in the logs.
+                    for (const entry of body.entry || []) for (const change of entry.changes || []) {
+                        for (const st of (change.value && change.value.statuses) || []) {
+                            if (st.status === "failed") console.error("WhatsApp delivery failed: " + JSON.stringify(st.errors || []));
+                        }
+                    }
+                    for (const msg of parseIncoming(body)) {
                         try {
                             if (msg.id && !(await db.firstTime(msg.id))) continue;
                             await bot.handleMessage(msg);
