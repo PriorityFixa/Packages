@@ -28,7 +28,11 @@ const showPhone = (p) => "0" + p.slice(3);
 const niceDate = (d) => new Date(d + "T00:00:00Z").toLocaleDateString("en-KE", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
 
 /* deps: { db, wa, mpesa, businessName, log, defer } — defer(promise) keeps work running after the reply */
-export function createBot({ db, wa, mpesa, businessName = "our shop", log = console, defer = () => {} }) {
+export function createBot({ db, wa, mpesa, businessName = "our shop", publicUrl = "", log = console, defer = () => {} }) {
+    // Picture address: a full https link, or a file name in public/images/ served by this Worker.
+    const picture = (name) => !name ? undefined
+        : /^https:\/\//.test(name) ? name
+        : publicUrl ? `${publicUrl.replace(/\/+$/, "")}/images/${name}` : undefined;
 
     /* ---------- entry points ---------- */
 
@@ -174,7 +178,7 @@ export function createBot({ db, wa, mpesa, businessName = "our shop", log = cons
                 { id: "SHOP", title: "🛍️ Shop items" },
                 { id: "EVENTS", title: "🎟️ Events" },
                 count ? { id: "CART", title: "🛒 View cart" } : { id: "ORDERS", title: "📦 My orders" }
-            ]);
+            ], picture(catalog.logo));
     }
 
     async function showProducts(from, page) {
@@ -192,7 +196,7 @@ export function createBot({ db, wa, mpesa, businessName = "our shop", log = cons
         s.step = "await_qty";
         s.pending = { kind: "product", productId };
         return wa.buttons(from, `*${p.name}*\n${p.description || ""}\nPrice: ${money(p.price)}\n\nHow many? Tap below or type a number.`,
-            [1, 2, 3].map(n => ({ id: `QTY:${n}`, title: String(n) })));
+            [1, 2, 3].map(n => ({ id: `QTY:${n}`, title: String(n) })), picture(p.image || catalog.logo));
     }
 
     async function seatsLeft(e, t) {
@@ -227,17 +231,18 @@ export function createBot({ db, wa, mpesa, businessName = "our shop", log = cons
             lines.push(`• ${t.name}: ${t.price ? money(t.price) : "Free"}${seats}`);
             if (left > 0) open.push(t);
         }
+        const pic = picture(e.image || catalog.logo);
         const text = `*${e.title}*\n📅 ${niceDate(e.date)}${e.time ? ", " + e.time : ""}\n📍 ${e.venue}\n${e.description || ""}\n\n${lines.join("\n")}`;
         if (!open.length) {
-            return wa.buttons(from, text, [{ id: "EVENTS", title: "Other events" }, { id: "MENU", title: "Main menu" }]);
+            return wa.buttons(from, text, [{ id: "EVENTS", title: "Other events" }, { id: "MENU", title: "Main menu" }], pic);
         }
         if (open.length === 1) {
             return wa.buttons(from, text, [
                 { id: `TKT:${e.id}|${open[0].id}`, title: "Register" },
                 { id: "EVENTS", title: "Other events" }
-            ]);
+            ], pic);
         }
-        await wa.text(from, text);
+        if (pic) await wa.image(from, pic, text); else await wa.text(from, text);
         return wa.list(from, "Choose your ticket type.", "Choose ticket", "Tickets",
             open.map(t => ({ id: `TKT:${e.id}|${t.id}`, title: t.name, description: t.price ? money(t.price) : "Free" })));
     }

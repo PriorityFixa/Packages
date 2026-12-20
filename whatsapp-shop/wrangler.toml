@@ -5,6 +5,10 @@ compatibility_date = "2026-12-01"
 # Keep the public https://whatsapp-shop.<account>.workers.dev address switched on (Meta and Safaricom call it)
 workers_dev = true
 
+# Pictures in public/ are served as-is, e.g. public/images/logo.jpg -> /images/logo.jpg
+[assets]
+directory = "./public"
+
 # Keep logs so problems can be traced (Observability tab in the dashboard)
 [observability]
 enabled = true

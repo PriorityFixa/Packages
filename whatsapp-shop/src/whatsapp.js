@@ -20,10 +20,14 @@ export function createWhatsApp(env, log = console.log) {
     return {
         text: (to, text) => send(to, { type: "text", text: { body: cut(text, 4096), preview_url: true } }),
 
-        buttons: (to, text, buttons) => send(to, {
+        image: (to, imageUrl, caption) => send(to, { type: "image", image: { link: imageUrl, caption: cut(caption || "", 1024) } }),
+
+        // imageUrl (optional) shows a picture above the text.
+        buttons: (to, text, buttons, imageUrl) => send(to, {
             type: "interactive",
             interactive: {
                 type: "button",
+                ...(imageUrl ? { header: { type: "image", image: { link: imageUrl } } } : {}),
                 body: { text: cut(text, 1024) },
                 action: { buttons: buttons.slice(0, 3).map(b => ({ type: "reply", reply: { id: b.id, title: cut(b.title, 20) } })) }
             }

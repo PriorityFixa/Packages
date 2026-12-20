@@ -12,6 +12,7 @@ test("shop: browse, cart, pay, callback confirmed by Safaricom, receipt", async 
         let r = last(await h.say("hi"));
         assert.match(r.text, /Hi Jane! Welcome to Test Shop/);
         assert.deepEqual(r.ids, ["SHOP", "EVENTS", "ORDERS"]);
+        assert.equal(r.image, "https://shop.example.workers.dev/images/logo.jpg");
 
         r = last(await h.say({ id: "SHOP" }));
         assert.ok(r.ids.includes("PROD:prod-workbook-pdf"));
@@ -75,6 +76,7 @@ test("event: ticket types, attendee, other number, cancelled, retry, paid via sc
         assert.deepEqual(r.ids, ["EVT:evt-voice-workshop-2027", "EVT:evt-team-retreat-2027", "EVT:evt-leadership-summit-2027"]);
 
         let msgs = await h.say({ id: "EVT:evt-leadership-summit-2027" });
+        assert.equal(msgs[0].image, "https://shop.example.workers.dev/images/logo.jpg");
         assert.match(msgs[0].text, /Early bird: KES 10 \(SOLD OUT\)/);
         assert.match(msgs[0].text, /Standard: KES 10 \(57 left\)/);
         assert.deepEqual(msgs[1].ids, ["TKT:evt-leadership-summit-2027|standard", "TKT:evt-leadership-summit-2027|vip"]);

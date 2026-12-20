@@ -3,10 +3,13 @@
    Event tickets: capacity = seats for that ticket type, sold = seats already sold elsewhere
    (e.g. on the website) before WhatsApp Shop started. Seats sold here are counted automatically.
    Add  active: false  to an item, event or ticket to stop selling it.
+   Pictures: put a photo (JPG or PNG, under 5 MB) in the public/images folder and add
+     image: "photo-name.jpg"   to the item or event. Without one, the logo is shown.
    After editing, deploy again (git push, or `npm run deploy`). */
 
 export default {
     currency: "KES",
+    logo: "logo.jpg",   // public/images/logo.jpg, shown on the welcome message
 
     products: [
         { id: "prod-coaching-1on1", name: "1:1 coaching session", price: 10,

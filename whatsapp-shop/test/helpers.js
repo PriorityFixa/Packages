@@ -41,8 +41,9 @@ export function harness(envOverrides = {}) {
             const i = body.interactive;
             sent.push({
                 to: body.to,
-                text: body.text ? body.text.body : i.body.text,
-                ids: i ? (i.type === "button" ? i.action.buttons.map(b => b.reply.id) : i.action.sections[0].rows.map(r => r.id)) : []
+                text: body.text ? body.text.body : body.image ? body.image.caption : i.body.text,
+                image: body.image ? body.image.link : i && i.header && i.header.image ? i.header.image.link : undefined,
+                ids: !i ? [] : (i.type === "button" ? i.action.buttons.map(b => b.reply.id) : i.action.sections[0].rows.map(r => r.id))
             });
             return new Response("{}");
         }
