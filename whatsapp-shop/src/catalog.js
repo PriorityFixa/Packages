@@ -9,17 +9,17 @@ export default {
     currency: "KES",
 
     products: [
-        { id: "prod-coaching-1on1", name: "1:1 coaching session", price: 4500,
+        { id: "prod-coaching-1on1", name: "1:1 coaching session", price: 10,
           description: "60 minutes on one challenge, in person or video" },
-        { id: "prod-leadership-course", name: "Leadership masterclass", price: 6000,
+        { id: "prod-leadership-course", name: "Leadership masterclass", price: 10,
           description: "Six self-paced video modules with worksheets" },
-        { id: "prod-workbook-pdf", name: "Speaking workbook (PDF)", price: 1200,
+        { id: "prod-workbook-pdf", name: "Speaking workbook (PDF)", price: 10,
           description: "Printable exercises for confident speaking" },
-        { id: "prod-book-signed", name: "Signed book", price: 1800,
+        { id: "prod-book-signed", name: "Signed book", price: 10,
           description: "\"Finding Your Voice\", shipped anywhere in Kenya" },
-        { id: "prod-team-workshop", name: "Team workshop (half-day)", price: 45000,
+        { id: "prod-team-workshop", name: "Team workshop (half-day)", price: 10,
           description: "On-site workshop for teams of up to 20" },
-        { id: "prod-keynote-deposit", name: "Keynote booking deposit", price: 10000,
+        { id: "prod-keynote-deposit", name: "Keynote booking deposit", price: 10,
           description: "Secures your date; comes off the full fee" }
     ],
 
@@ -43,8 +43,8 @@ export default {
             venue: "Lake Naivasha Resort",
             description: "A guided full-day retreat for leadership teams.",
             tickets: [
-                { id: "single", name: "Single seat", price: 12000, capacity: 40, sold: 31 },
-                { id: "team", name: "Team of five", price: 50000, capacity: 8, sold: 3 }
+                { id: "single", name: "Single seat", price: 10, capacity: 40, sold: 31 },
+                { id: "team", name: "Team of five", price: 10, capacity: 8, sold: 3 }
             ]
         },
         {
@@ -55,9 +55,9 @@ export default {
             venue: "Sarit Centre, Nairobi",
             description: "Leading through change: panels and a live Q&A.",
             tickets: [
-                { id: "early", name: "Early bird", price: 2500, capacity: 50, sold: 50 },
-                { id: "standard", name: "Standard", price: 3500, capacity: 200, sold: 143 },
-                { id: "vip", name: "VIP", price: 6500, capacity: 30, sold: 22 }
+                { id: "early", name: "Early bird", price: 10, capacity: 50, sold: 50 },
+                { id: "standard", name: "Standard", price: 10, capacity: 200, sold: 143 },
+                { id: "vip", name: "VIP", price: 10, capacity: 30, sold: 22 }
             ]
         }
     ]

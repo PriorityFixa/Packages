@@ -19,11 +19,11 @@ test("shop: browse, cart, pay, callback confirmed by Safaricom, receipt", async 
         await h.say({ id: "PROD:prod-workbook-pdf" });
         r = last(await h.say("2"));
         assert.match(r.text, /Added 2 × Speaking workbook \(PDF\)/);
-        assert.match(r.text, /Total: KES 2,400/);
+        assert.match(r.text, /Total: KES 20/);
 
         await h.say({ id: "PROD:prod-book-signed" });
         r = last(await h.say({ id: "QTY:1" }));
-        assert.match(r.text, /Total: KES 4,200/);
+        assert.match(r.text, /Total: KES 30/);
 
         r = last(await h.say("menu"));
         assert.match(r.text, /3 item\(s\) in your cart/);
@@ -32,29 +32,29 @@ test("shop: browse, cart, pay, callback confirmed by Safaricom, receipt", async 
         r = last(await h.say({ id: "CHECKOUT" }));
         assert.match(r.text, /Pay with M-Pesa number 0712345678\?/);
         r = last(await h.say({ id: "PAY" }));
-        assert.match(r.text, /We sent an M-Pesa prompt to 0712345678 for KES 4,200/);
+        assert.match(r.text, /We sent an M-Pesa prompt to 0712345678 for KES 30/);
 
         const push = h.pushes[0];
-        assert.equal(push.Amount, 4200);
+        assert.equal(push.Amount, 10 * 3);
         assert.equal(push.PartyA, USER);
         assert.equal(push.CallBackURL, "https://shop.example.workers.dev/mpesa/callback?key=cbsecret");
         assert.equal(Buffer.from(push.Password, "base64").toString(), "174379pk" + push.Timestamp);
 
         // Callback says paid, but Safaricom hasn't confirmed: stays pending, nothing sent.
-        let cb = await h.callback("ws_CO_1", 0, { amount: 4200 });
+        let cb = await h.callback("ws_CO_1", 0, { amount: 30 });
         assert.deepEqual(await cb.res.json(), { ResultCode: 0, ResultDesc: "Accepted" });
         assert.equal(cb.msgs.length, 0);
         assert.equal(h.orders()[0].status, "PENDING");
 
         // Safaricom confirms; the retried callback marks it paid.
         h.queryAnswers["ws_CO_1"] = { ResultCode: "0", ResultDesc: "ok" };
-        cb = await h.callback("ws_CO_1", 0, { amount: 4200 });
+        cb = await h.callback("ws_CO_1", 0, { amount: 30 });
         assert.match(cb.msgs[0].text, /Payment received/);
         assert.match(cb.msgs[0].text, /M-Pesa receipt: TLK1234ABC/);
         assert.equal(h.orders()[0].status, "PAID");
 
         // Repeats change nothing.
-        cb = await h.callback("ws_CO_1", 0, { amount: 4200 });
+        cb = await h.callback("ws_CO_1", 0, { amount: 30 });
         assert.equal(cb.msgs.length, 0);
         assert.equal((await h.cron()).length, 0);
 
@@ -73,8 +73,8 @@ test("event: ticket types, attendee, other number, cancelled, retry, paid via sc
         assert.deepEqual(r.ids, ["EVT:evt-voice-workshop-2027", "EVT:evt-team-retreat-2027", "EVT:evt-leadership-summit-2027"]);
 
         let msgs = await h.say({ id: "EVT:evt-leadership-summit-2027" });
-        assert.match(msgs[0].text, /Early bird: KES 2,500 \(SOLD OUT\)/);
-        assert.match(msgs[0].text, /Standard: KES 3,500 \(57 left\)/);
+        assert.match(msgs[0].text, /Early bird: KES 10 \(SOLD OUT\)/);
+        assert.match(msgs[0].text, /Standard: KES 10 \(57 left\)/);
         assert.deepEqual(msgs[1].ids, ["TKT:evt-leadership-summit-2027|standard", "TKT:evt-leadership-summit-2027|vip"]);
 
         await h.say({ id: "TKT:evt-leadership-summit-2027|vip" });
@@ -82,7 +82,7 @@ test("event: ticket types, attendee, other number, cancelled, retry, paid via sc
         assert.match(r.text, /What name/);
         r = last(await h.say("Brian  Otieno"));
         assert.match(r.text, /2 × Leadership Summit 2027 \(VIP\)\nName: Brian Otieno/);
-        assert.match(r.text, /Total: KES 13,000/);
+        assert.match(r.text, /Total: KES 20/);
 
         await h.say({ id: "OTHERNUM" });
         r = last(await h.say("12345"));
@@ -93,7 +93,7 @@ test("event: ticket types, attendee, other number, cancelled, retry, paid via sc
 
         // Seats are held while paying (30 - 22 - 2 = 6)
         msgs = await h.say({ id: "EVT:evt-leadership-summit-2027" });
-        assert.match(msgs[0].text, /VIP: KES 6,500 \(6 left\)/);
+        assert.match(msgs[0].text, /VIP: KES 10 \(6 left\)/);
 
         let cb = await h.callback("ws_CO_1", 1032);
         assert.match(cb.msgs[0].text, /did not go through.\nYou cancelled the M-Pesa prompt/);
@@ -161,7 +161,7 @@ test("security: signatures, verify token, callback key, admin, duplicates", asyn
         // A faked callback with the wrong key is ignored.
         await h.say({ id: "PROD:prod-workbook-pdf" }); await h.say("1"); await h.say({ id: "CHECKOUT" }); await h.say({ id: "PAY" });
         h.queryAnswers["ws_CO_1"] = { ResultCode: "0", ResultDesc: "ok" };
-        const cb = await h.callback("ws_CO_1", 0, { amount: 1200, key: "wrong" });
+        const cb = await h.callback("ws_CO_1", 0, { amount: 10, key: "wrong" });
         assert.equal(cb.msgs.length, 0);
         assert.equal(h.orders()[0].status, "PENDING");
 
