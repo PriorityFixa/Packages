@@ -33,6 +33,28 @@ export function createWhatsApp(env, log = console.log) {
             }
         }),
 
+        // Opens a WhatsApp Flow (a form screen) on the customer's phone.
+        flow: (to, text, flowId, cta, screen, imageUrl, draft) => send(to, {
+            type: "interactive",
+            interactive: {
+                type: "flow",
+                ...(imageUrl ? { header: { type: "image", image: { link: imageUrl } } } : {}),
+                body: { text: cut(text, 1024) },
+                action: {
+                    name: "flow",
+                    parameters: {
+                        flow_message_version: "3",
+                        flow_id: flowId,
+                        flow_token: "order",
+                        flow_cta: cut(cta, 30),
+                        flow_action: "navigate",
+                        flow_action_payload: { screen },
+                        ...(draft ? { mode: "draft" } : {})
+                    }
+                }
+            }
+        }),
+
         // Product cards from the WhatsApp catalogue (catalogId), up to 30 items.
         productList: (to, headerText, text, catalogId, sectionTitle, retailerIds) => send(to, {
             type: "interactive",
@@ -98,6 +120,12 @@ export function parseIncoming(body) {
                 const msg = { id: m.id, from: m.from, name: names[m.from], text: "", replyId: "" };
                 if (m.type === "text") msg.text = (m.text && m.text.body) || "";
                 else if (m.type === "interactive") {
+                    if (m.interactive && m.interactive.nfm_reply) {
+                        // Answers from the "Order now" WhatsApp Flow.
+                        try { msg.flow = JSON.parse(m.interactive.nfm_reply.response_json || "{}"); } catch { msg.flow = {}; }
+                        out.push(msg);
+                        continue;
+                    }
                     const r = (m.interactive && (m.interactive.button_reply || m.interactive.list_reply)) || {};
                     msg.replyId = r.id || "";
                     msg.text = r.title || "";

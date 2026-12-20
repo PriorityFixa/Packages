@@ -1,0 +1,132 @@
+{
+  "version": "6.3",
+  "screens": [
+    {
+      "id": "ORDER",
+      "title": "Order now",
+      "terminal": true,
+      "success": true,
+      "data": {},
+      "layout": {
+        "type": "SingleColumnLayout",
+        "children": [
+          {
+            "type": "TextHeading",
+            "text": "What would you like?"
+          },
+          {
+            "type": "TextBody",
+            "text": "Pick an item or event ticket, choose how many, and pay with M-Pesa."
+          },
+          {
+            "type": "Dropdown",
+            "name": "item",
+            "label": "Item or ticket",
+            "required": true,
+            "data-source": [
+              {
+                "id": "P:prod-coaching-1on1",
+                "title": "1:1 coaching session",
+                "description": "🛍️ KES 10 · 60 minutes on one challenge, in person or video"
+              },
+              {
+                "id": "P:prod-leadership-course",
+                "title": "Leadership masterclass",
+                "description": "🛍️ KES 10 · Six self-paced video modules with worksheets"
+              },
+              {
+                "id": "P:prod-workbook-pdf",
+                "title": "Speaking workbook (PDF)",
+                "description": "🛍️ KES 10 · Printable exercises for confident speaking"
+              },
+              {
+                "id": "P:prod-book-signed",
+                "title": "Signed book",
+                "description": "🛍️ KES 10 · \"Finding Your Voice\", shipped anywhere in Kenya"
+              },
+              {
+                "id": "P:prod-team-workshop",
+                "title": "Team workshop (half-day)",
+                "description": "🛍️ KES 10 · On-site workshop for teams of up to 20"
+              },
+              {
+                "id": "P:prod-keynote-deposit",
+                "title": "Keynote booking deposit",
+                "description": "🛍️ KES 10 · Secures your date; comes off the full fee"
+              },
+              {
+                "id": "T:evt-voice-workshop-2027|rsvp",
+                "title": "Finding Your Voice workshop",
+                "description": "🎟️ Free RSVP · Free · 2027-01-12"
+              },
+              {
+                "id": "T:evt-team-retreat-2027|single",
+                "title": "Team Offsite: Building Trust",
+                "description": "🎟️ Single seat · KES 10 · 2027-02-20"
+              },
+              {
+                "id": "T:evt-team-retreat-2027|team",
+                "title": "Team Offsite: Building Trust",
+                "description": "🎟️ Team of five · KES 10 · 2027-02-20"
+              },
+              {
+                "id": "T:evt-leadership-summit-2027|early",
+                "title": "Leadership Summit 2027",
+                "description": "🎟️ Early bird · KES 10 · 2027-03-18"
+              },
+              {
+                "id": "T:evt-leadership-summit-2027|standard",
+                "title": "Leadership Summit 2027",
+                "description": "🎟️ Standard · KES 10 · 2027-03-18"
+              },
+              {
+                "id": "T:evt-leadership-summit-2027|vip",
+                "title": "Leadership Summit 2027",
+                "description": "🎟️ VIP · KES 10 · 2027-03-18"
+              }
+            ]
+          },
+          {
+            "type": "TextInput",
+            "name": "qty",
+            "label": "How many?",
+            "input-type": "number",
+            "required": true,
+            "helper-text": "1 to 20"
+          },
+          {
+            "type": "TextInput",
+            "name": "phone",
+            "label": "M-Pesa number",
+            "input-type": "phone",
+            "required": false,
+            "helper-text": "Leave empty to pay with this WhatsApp number"
+          },
+          {
+            "type": "TextInput",
+            "name": "attendee",
+            "label": "Name on ticket (events only)",
+            "required": false
+          },
+          {
+            "type": "TextCaption",
+            "text": "You'll get an M-Pesa prompt on your phone. Enter your PIN to pay."
+          },
+          {
+            "type": "Footer",
+            "label": "Pay with M-Pesa",
+            "on-click-action": {
+              "name": "complete",
+              "payload": {
+                "item": "${form.item}",
+                "qty": "${form.qty}",
+                "phone": "${form.phone}",
+                "attendee": "${form.attendee}"
+              }
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

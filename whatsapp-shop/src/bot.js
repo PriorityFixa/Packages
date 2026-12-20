@@ -28,7 +28,7 @@ const showPhone = (p) => "0" + p.slice(3);
 const niceDate = (d) => new Date(d + "T00:00:00Z").toLocaleDateString("en-KE", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
 
 /* deps: { db, wa, mpesa, businessName, log, defer } — defer(promise) keeps work running after the reply */
-export function createBot({ db, wa, mpesa, businessName = "our shop", publicUrl = "", log = console, defer = () => {} }) {
+export function createBot({ db, wa, mpesa, businessName = "our shop", publicUrl = "", catalogId = "", log = console, defer = () => {} }) {
     // Picture address: a full https link, or a file name in public/images/ served by this Worker.
     const picture = (name) => !name ? undefined
         : /^https:\/\//.test(name) ? name
@@ -36,7 +36,7 @@ export function createBot({ db, wa, mpesa, businessName = "our shop", publicUrl 
 
     /* ---------- entry points ---------- */
 
-    async function handleMessage({ from, name, text, replyId }) {
+    async function handleMessage({ from, name, text, replyId, order }) {
         const s = await db.getSession(from);
         if (name) s.name = name;
         const input = String(replyId || text || "").trim();
@@ -51,6 +51,7 @@ export function createBot({ db, wa, mpesa, businessName = "our shop", publicUrl 
                 await wa.text(from, "Cancelled. Nothing was charged.");
                 return await mainMenu(from, s);
             }
+            if (order) return await placeCatalogOrder(from, s, order);
             if (replyId) return await onButton(from, s, replyId);
             return await onTyped(from, s, input);
         } finally {
@@ -183,6 +184,10 @@ export function createBot({ db, wa, mpesa, businessName = "our shop", publicUrl 
 
     async function showProducts(from, page) {
         const all = products();
+        if (catalogId && all.length) {
+            return wa.productList(from, "🛍️ Our items", "Tap an item to see it, add what you want to your cart, then send the cart. You'll pay with M-Pesa next.",
+                catalogId, "Items", all.slice(0, 30).map(p => p.id));
+        }
         const slice = all.slice(page * PAGE_SIZE, page * PAGE_SIZE + PAGE_SIZE);
         if (!slice.length) return wa.text(from, "No items are on sale right now.");
         const rows = slice.map(p => ({ id: `PROD:${p.id}`, title: p.name, description: `${money(p.price)} · ${p.description || ""}` }));
@@ -308,6 +313,21 @@ export function createBot({ db, wa, mpesa, businessName = "our shop", publicUrl 
             { id: "SHOP", title: "Add more" },
             { id: "CLEAR", title: "Empty cart" }
         ]);
+    }
+
+    // A cart sent from the WhatsApp catalogue. Prices come from catalog.js, never from the message.
+    async function placeCatalogOrder(from, s, order) {
+        reset(s);
+        s.cart = [];
+        for (const line of order) {
+            const p = findProduct(line.id);
+            if (!p || line.qty < 1) continue;
+            const old = s.cart.find(l => l.productId === p.id);
+            const qty = Math.min(MAX_QTY, (old ? old.qty : 0) + line.qty);
+            if (old) old.qty = qty; else s.cart.push({ productId: p.id, qty });
+        }
+        if (!s.cart.length) return wa.text(from, "Sorry, those items are no longer available. Type *menu* to start again.");
+        return checkoutCart(from, s);
     }
 
     async function checkoutCart(from, s) {

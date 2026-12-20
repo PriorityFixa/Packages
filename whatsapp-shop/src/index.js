@@ -27,6 +27,8 @@ function setup(env, ctx, origin) {
         businessName: env.BUSINESS_NAME || "WhatsApp Shop",
         publicUrl: origin,
         catalogId: env.WHATSAPP_CATALOG_ID || "",
+        flowId: env.WHATSAPP_FLOW_ID || "",
+        flowDraft: env.WHATSAPP_FLOW_DRAFT === "true",
         defer: (p) => ctx.waitUntil(p.catch(e => console.error("Deferred error: " + (e && e.message ? e.message : String(e)))))
     });
 }

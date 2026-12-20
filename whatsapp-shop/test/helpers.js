@@ -43,10 +43,11 @@ export function harness(envOverrides = {}) {
                 to: body.to,
                 text: body.text ? body.text.body : body.image ? body.image.caption : i.body.text,
                 image: body.image ? body.image.link : i && i.header && i.header.image ? i.header.image.link : undefined,
-                ids: !i ? [] : i.type === "button" ? i.action.buttons.map(b => b.reply.id)
+                ids: !i || i.type === "flow" ? [] : i.type === "button" ? i.action.buttons.map(b => b.reply.id)
                     : i.type === "product_list" ? i.action.sections[0].product_items.map(p => p.product_retailer_id)
                     : i.action.sections[0].rows.map(r => r.id),
-                catalogId: i && i.action && i.action.catalog_id
+                catalogId: i && i.action && i.action.catalog_id,
+                flowId: i && i.type === "flow" ? i.action.parameters.flow_id : undefined
             });
             return new Response("{}");
         }
@@ -76,6 +77,8 @@ export function harness(envOverrides = {}) {
     async function say(input) {
         const msg = typeof input === "string"
             ? { from: USER, id: "wamid." + (++n), type: "text", text: { body: input } }
+            : input.flow ? { from: USER, id: "wamid." + (++n), type: "interactive", interactive: { type: "nfm_reply",
+                nfm_reply: { name: "flow", body: "Sent", response_json: JSON.stringify({ flow_token: "order", ...input.flow }) } } }
             : input.order ? { from: USER, id: "wamid." + (++n), type: "order", order: { catalog_id: "cat1",
                 product_items: input.order.map(([id, quantity]) => ({ product_retailer_id: id, quantity, item_price: 1, currency: "KES" })) } }
             : { from: USER, id: "wamid." + (++n), type: "interactive", interactive: { type: "button_reply", button_reply: { id: input.id, title: "x" } } };

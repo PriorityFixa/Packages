@@ -219,6 +219,33 @@ test("WhatsApp catalogue: product cards, order uses our prices", async () => {
     } finally { h.restore(); }
 });
 
+test("Order now form (WhatsApp Flow): item, ticket, phone, our prices", async () => {
+    const h = harness({ WHATSAPP_FLOW_ID: "flow1" });
+    try {
+        let msgs = await h.say("hi");
+        assert.equal(msgs[0].flowId, "flow1");
+        assert.match(msgs[0].text, /Order now/);
+        assert.deepEqual(msgs[1].ids, ["SHOP", "EVENTS", "ORDERS"]);
+
+        let r = last(await h.say({ flow: { item: "P:prod-workbook-pdf", qty: "3", phone: "" } }));
+        assert.match(r.text, /We sent an M-Pesa prompt to \*0712345678\* for \*KES 30\*/);
+        assert.equal(h.pushes[0].Amount, 30);
+
+        r = last(await h.say({ flow: { item: "T:evt-leadership-summit-2027|vip", qty: "2", phone: "0110123456", attendee: "Ann" } }));
+        assert.match(r.text, /prompt to \*0110123456\* for \*KES 20\*/);
+        assert.match(h.orders()[1].summary, /Name: Ann/);
+
+        r = last(await h.say({ flow: { item: "T:evt-leadership-summit-2027|early", qty: "1" } }));
+        assert.match(r.text, /sold out/);
+        r = last(await h.say({ flow: { item: "T:evt-voice-workshop-2027|rsvp", qty: "1" } }));
+        assert.match(r.text, /registered/);
+        r = last(await h.say({ flow: { item: "P:nope", qty: "1" } }));
+        assert.match(r.text, /no longer available/);
+        r = last(await h.say({ flow: { item: "P:prod-workbook-pdf", qty: "0" } }));
+        assert.match(r.text, /quantity/);
+    } finally { h.restore(); }
+});
+
 test("mock mode pays by itself", async () => {
     const h = harness({ MPESA_MOCK: "true" });
     try {

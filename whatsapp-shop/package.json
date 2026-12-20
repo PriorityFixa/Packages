@@ -10,7 +10,8 @@
     "db:init": "wrangler d1 execute whatsapp-shop --remote --file=schema.sql",
     "db:init:local": "wrangler d1 execute whatsapp-shop --local --file=schema.sql",
     "simulate": "node scripts/simulate.js",
-    "test": "node --test --no-warnings test/*.test.js"
+    "test": "node --test --no-warnings test/*.test.js",
+    "flow": "node scripts/make-flow.js"
   },
   "devDependencies": {
     "wrangler": "^4.176.0"
