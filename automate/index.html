@@ -10,6 +10,10 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="css/style.css">
+    <!-- Motion add-on: animations only, no layout changes -->
+    <link rel="stylesheet" href="css/effects.css">
+    <!-- Motion add-on (runs after the page is read; only watches and animates) -->
+    <script src="js/effects.js" defer></script>
 </head>
 <body>
 
@@ -26,7 +30,7 @@
 
     <div class="demo-banner">
         <span class="demo-badge">Sample</span>
-        <p>A made-up school and church. No real money moves, and the names and amounts are not real.</p>
+        <p>A made-up school and church, connected to M-Pesa in test mode. No real money moves, and the students and amounts are not real.</p>
     </div>
 
     <main id="top">
@@ -47,7 +51,7 @@
 
         <section class="section section-alt" id="fees">
             <h2>Pay school fees</h2>
-            <p>Find the student by admission number, see the balance, and pay all of it or part of it.</p>
+            <p>Find the student by admission number and first name, see the balance, and pay all of it or part of it.</p>
 
             <div class="panel">
                 <form id="lookup-form" class="lookup-form">
@@ -55,9 +59,13 @@
                         <label for="adm-input">Admission number</label>
                         <input type="text" id="adm-input" placeholder="ADM-1001" autocomplete="off" required>
                     </div>
+                    <div class="form-group">
+                        <label for="adm-name">Student's first name</label>
+                        <input type="text" id="adm-name" placeholder="Wanjiku" autocomplete="off" required>
+                    </div>
                     <button type="submit" class="btn btn-secondary">Find student</button>
                 </form>
-                <p class="hint" id="lookup-message" role="status">Sample students to try: ADM-1001, ADM-1002 or ADM-1003.</p>
+                <p class="hint" id="lookup-message" role="status">Sample students to try: ADM-1001 Wanjiku, ADM-1002 Brian or ADM-1003 Faith.</p>
             </div>
 
             <div class="panel student-card" id="student-card" hidden>
@@ -88,17 +96,15 @@
                             <button type="button" class="btn btn-secondary btn-small" id="fees-full">Pay full balance</button>
                         </div>
                     </div>
+                    <div class="form-group full">
+                        <label for="fees-email">Email for your receipt (optional)</label>
+                        <input type="email" id="fees-email" autocomplete="email" placeholder="you@example.com">
+                    </div>
                     <div class="full">
-                        <button type="submit" class="btn btn-primary" id="fees-submit">Pay with M-Pesa</button>
+                        <p class="privacy-note full">We use your name, phone number and email only to process this payment and send your receipt. See our <a href="privacy.html">privacy notice</a>.</p>
+                    <button type="submit" class="btn btn-primary" id="fees-submit">Pay with M-Pesa</button>
                     </div>
                     <div class="pay-status full" id="fees-status" role="status" aria-live="polite" hidden></div>
-                    <label class="demo-line full">Sample only. When you press pay:
-                        <select id="fees-outcome">
-                            <option value="paid">Payment succeeds</option>
-                            <option value="cancelled">Customer cancels the prompt</option>
-                            <option value="timeout">Prompt times out</option>
-                        </select>
-                    </label>
                 </div>
             </form>
 
@@ -127,24 +133,35 @@
                         <label for="give-amount">Amount (KES)</label>
                         <input type="number" id="give-amount" min="1" step="1" required>
                     </div>
+                    <div class="form-group full">
+                        <label for="give-email">Email for your receipt (optional)</label>
+                        <input type="email" id="give-email" autocomplete="email" placeholder="you@example.com">
+                    </div>
                     <div class="full">
-                        <button type="submit" class="btn btn-primary" id="give-submit">Give with M-Pesa</button>
+                        <p class="privacy-note full">We use your name, phone number and email only to process this payment and send your receipt. See our <a href="privacy.html">privacy notice</a>.</p>
+                    <button type="submit" class="btn btn-primary" id="give-submit">Give with M-Pesa</button>
                     </div>
                     <div class="pay-status full" id="give-status" role="status" aria-live="polite" hidden></div>
-                    <label class="demo-line full">Sample only. When you press give:
-                        <select id="give-outcome">
-                            <option value="paid">Payment succeeds</option>
-                            <option value="cancelled">Customer cancels the prompt</option>
-                            <option value="timeout">Prompt times out</option>
-                        </select>
-                    </label>
                 </div>
             </form>
         </section>
 
         <section class="section section-alt" id="reports">
             <h2>What the bursar or treasurer sees</h2>
-            <p>Every payment above lands here straight away. Try paying a fee or giving, then come back to this table.</p>
+            <p>Every confirmed payment lands here. The report is private, so enter the access code to open it.</p>
+
+            <form class="panel" id="report-form">
+                <div class="lookup-form">
+                    <div class="form-group">
+                        <label for="report-token">Access code</label>
+                        <input type="password" id="report-token" autocomplete="off" required>
+                    </div>
+                    <button type="submit" class="btn btn-secondary" id="report-load">Open report</button>
+                </div>
+                <p class="hint" id="report-message" role="status">Only the bursar or treasurer has this code.</p>
+            </form>
+
+            <div id="report-area" hidden>
 
             <div class="report-head"><h3>Totals</h3></div>
             <div class="table-wrap">
@@ -174,6 +191,7 @@
                     <thead><tr><th>Admission no.</th><th>Student</th><th>Class</th><th class="num">Fee</th><th class="num">Paid</th><th class="num">Balance</th></tr></thead>
                     <tbody id="outstanding-body"></tbody>
                 </table>
+            </div>
             </div>
         </section>
 
@@ -211,6 +229,7 @@
     <footer class="site-footer">
         <p>PriorityFixa Business System</p>
         <p>Fees and giving by M-Pesa · Nairobi, Kenya</p>
+        <p><a href="privacy.html">Privacy</a></p>
     </footer>
 
     <script src="js/app.js"></script>

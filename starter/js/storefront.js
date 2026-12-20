@@ -81,7 +81,7 @@ function renderProductGrid(targetId = "product-grid", limit = null) {
    INITIALIZE
 ========================= */
 
-document.addEventListener("DOMContentLoaded", () => {
+function renderStorefront() {
 
     if (document.getElementById("product-grid")) {
         renderProductGrid("product-grid");
@@ -90,4 +90,6 @@ document.addEventListener("DOMContentLoaded", () => {
     if (document.getElementById("featured-product-grid")) {
         renderProductGrid("featured-product-grid", 3);
     }
-});
+}
+
+document.addEventListener("DOMContentLoaded", renderStorefront);

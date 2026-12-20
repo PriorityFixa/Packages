@@ -3,20 +3,23 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Checkout | Amani Wanjiru</title>
+    <title>Checkout | Events and Tickets </title>
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="css/style.css">
+    <!-- Motion add-on: animations only, no layout changes -->
+    <link rel="stylesheet" href="css/effects.css">
 
     <script src="config/business.js"></script>
     <script src="config/branding.js"></script>
-    <script src="js/products.js"></script>
     <script src="js/cart.js"></script>
     <script src="js/checkout.js"></script>
     <script src="js/whatsapp.js"></script>
+    <script src="js/catalogue.js"></script>
+    <!-- Motion add-on (runs after the page is read; only watches and animates) -->
+    <script src="js/effects.js" defer></script>
 </head>
 <body>
 
@@ -25,50 +28,57 @@
             <span id="business-name">Amani Wanjiru</span>
         </a>
         <nav class="main-nav">
-            <a href="index.html">Home</a>
-            <a href="catalogue.html">Catalogue</a>
+            <a href="../index.html">&larr; All options</a>
+            <a href="index.html#upcoming">Events</a>
             <a href="cart.html">Cart <span id="cart-count">0</span></a>
-            <a href="https://wa.me/254712345678" class="btn add-to-cart" style="padding:0.5rem 1rem;">WhatsApp</a>
+            <a href="https://wa.me/254739685458" class="btn add-to-cart">WhatsApp</a>
         </nav>
     </header>
 
     <main>
 
         <section class="page-header">
+            <ol class="checkout-steps" aria-label="Order steps">
+                <li class="step-cart is-done"><span>1</span>Cart</li>
+                <li class="step-details is-current" aria-current="step"><span>2</span>Details</li>
+                <li class="step-pay"><span>3</span>Pay</li>
+            </ol>
             <h1>Complete your order</h1>
-            <p>Enter your details and review your order before payment.</p>
+            <p>Check your details and review your tickets before paying.</p>
         </section>
 
         <section class="section">
             <div class="checkout-grid">
 
-                <div class="checkout-form-container">
+                <div class="checkout-details">
 
-                    <h2>Customer details</h2>
+                    <h2>Your details</h2>
 
                     <form id="checkout-form">
 
                         <div class="form-group">
                             <label for="customer-name">Full name</label>
-                            <input type="text" id="customer-name" name="customerName" required>
+                            <input type="text" id="customer-name" name="customerName" autocomplete="name" required>
                         </div>
 
                         <div class="form-group">
-                            <label for="customer-phone">Phone number</label>
-                            <input type="tel" id="customer-phone" name="customerPhone" placeholder="07XXXXXXXX" required>
+                            <label for="customer-phone">M-Pesa phone number</label>
+                            <input type="tel" id="customer-phone" name="customerPhone" placeholder="07XXXXXXXX" autocomplete="tel" required>
                         </div>
 
                         <div class="form-group">
                             <label for="customer-email">Email address</label>
-                            <input type="email" id="customer-email" name="customerEmail" required>
+                            <input type="email" id="customer-email" name="customerEmail" autocomplete="email" required>
                         </div>
 
                         <div class="form-group">
-                            <label for="customer-location">Location / delivery details</label>
-                            <textarea id="customer-location" name="customerLocation" rows="4"></textarea>
+                            <label for="customer-location">Notes for the organiser (optional)</label>
+                            <textarea id="customer-location" name="customerLocation" rows="3"></textarea>
                         </div>
 
                         <button type="submit" class="btn add-to-cart">Continue to payment</button>
+
+                        <p class="pay-note"><span aria-hidden="true">&#128274;</span> Secure M-Pesa payment. A prompt goes to your phone and you confirm with your PIN.</p>
 
                     </form>
 
@@ -85,6 +95,22 @@
         <p><span id="footer-business-name">Amani Wanjiru</span></p>
         <p>Speaking, coaching &amp; workshops · Nairobi, Kenya</p>
     </footer>
+
+    <script>
+        // Fill in the details already typed on the event page.
+        (function () {
+            try {
+                var raw = sessionStorage.getItem("priorityfixa_attendee");
+                if (!raw) return;
+                var attendee = JSON.parse(raw);
+                [["customer-name", "name"], ["customer-phone", "phone"], ["customer-email", "email"]]
+                    .forEach(function (pair) {
+                        var el = document.getElementById(pair[0]);
+                        if (el && attendee[pair[1]]) el.value = attendee[pair[1]];
+                    });
+            } catch (error) {}
+        })();
+    </script>
 
 </body>
 </html>

@@ -1,0 +1,328 @@
+/* Speakers sample: checkout motion add-on.
+   It only WATCHES the page and animates. It does not change how the cart,
+   checkout, payment or assistant scripts work, and it never moves or
+   resizes anything in the layout. */
+(() => {
+  'use strict';
+
+  const $ = (s, el = document) => el.querySelector(s);
+  const $$ = (s, el = document) => Array.from(el.querySelectorAll(s));
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const canHover = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+  const isInline = (el) => getComputedStyle(el).display === 'inline';
+  const EASE = 'cubic-bezier(0.22, 1, 0.36, 1)';
+  const SPRING = 'cubic-bezier(0.34, 1.56, 0.64, 1)';
+  const accent = () => `rgb(${getComputedStyle(document.documentElement).getPropertyValue('--fx-accent').trim() || '255, 122, 26'})`;
+  const anim = (el, frames, opts) => (!reduceMotion && el && el.animate) ? el.animate(frames, { easing: EASE, ...opts }) : null;
+  const restart = (el, cls) => { if (!el || reduceMotion) return; el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); el.addEventListener('animationend', () => el.classList.remove(cls), { once: true }); };
+
+  /* =====================================================================
+     Toasts (fixed at the bottom, announced to screen readers)
+     ===================================================================== */
+  const toasts = document.createElement('div');
+  toasts.className = 'fx-toasts';
+  toasts.setAttribute('role', 'status');
+  toasts.setAttribute('aria-live', 'polite');
+  document.body.append(toasts);
+  const toast = (text, kind = 'ok', ms = 2600) => {
+    const t = document.createElement('div');
+    t.className = `fx-toast ${kind}`;
+    t.innerHTML = `<i aria-hidden="true">${kind === 'ok' ? '✓' : kind === 'bad' ? '!' : 'i'}</i><span></span>`;
+    t.querySelector('span').textContent = text;
+    toasts.append(t);
+    while (toasts.children.length > 3) toasts.firstElementChild.remove();
+    setTimeout(() => {
+      if (reduceMotion) return t.remove();
+      t.classList.add('out');
+      t.addEventListener('animationend', () => t.remove(), { once: true });
+    }, ms);
+  };
+
+  /* =====================================================================
+     Scroll progress bar
+     ===================================================================== */
+  const progress = document.createElement('div');
+  progress.className = 'fx-progress';
+  progress.setAttribute('aria-hidden', 'true');
+  progress.innerHTML = '<span></span>';
+  document.body.append(progress);
+  let ticking = false;
+  window.addEventListener('scroll', () => {
+    if (ticking) return;
+    ticking = true;
+    requestAnimationFrame(() => {
+      const max = document.documentElement.scrollHeight - innerHeight;
+      progress.style.setProperty('--fx-p', max > 0 ? (scrollY / max).toFixed(4) : 0);
+      ticking = false;
+    });
+  }, { passive: true });
+
+  /* =====================================================================
+     Entrance: things fade and rise in as you scroll to them
+     ===================================================================== */
+  const seen = new WeakSet();
+  const revealIO = new IntersectionObserver((entries) => {
+    entries.forEach((e) => {
+      if (!e.isIntersecting) return;
+      revealIO.unobserve(e.target);
+      e.target.classList.remove('fx-hide');
+      e.target.classList.add('fx-show');
+      e.target.addEventListener('animationend', () => e.target.classList.remove('fx-show'), { once: true });
+    });
+  }, { rootMargin: '0px 0px -6% 0px' });
+
+  const reveal = (els) => {
+    if (reduceMotion) return;
+    let i = 0;
+    els.forEach((el) => {
+      if (seen.has(el)) return;
+      seen.add(el);
+      el.style.setProperty('--fx-i', Math.min(i++, 8));
+      el.classList.add('fx-hide');
+      revealIO.observe(el);
+    });
+  };
+
+  reveal($$('.hero-content > *, .hero-media'));
+  $$('.onepage-section').forEach((s) => reveal($$(':scope > h2, :scope > p, .topic-list, .social-row, .trust-list > div, .gallery-item, .faq details, .ai-chat, .checkout-details, #enquiry-form, .map-embed', s)));
+
+  /* =====================================================================
+     Cards that the shop and events scripts draw: stagger in + hover lift
+     ===================================================================== */
+  const grids = $$('#product-grid, #upcoming-events-list, #past-events-list');
+  const hoverLift = (el) => {
+    if (!canHover || el.dataset.fxLift) return;
+    el.dataset.fxLift = '1';
+    el.addEventListener('pointerenter', () => anim(el, [{ translate: '0 -4px' }], { duration: 300, fill: 'forwards' }));
+    el.addEventListener('pointerleave', () => anim(el, [{ translate: '0 0' }], { duration: 300, fill: 'forwards' }));
+  };
+  const handleGrid = (grid) => {
+    const kids = Array.from(grid.children);
+    reveal(kids);
+    kids.forEach(hoverLift);
+  };
+  grids.forEach((g) => {
+    handleGrid(g);
+    new MutationObserver(() => handleGrid(g)).observe(g, { childList: true });
+  });
+  $$('.gallery-item, .trust-list > div').forEach(hoverLift);
+
+  /* =====================================================================
+     Press feedback on every button
+     ===================================================================== */
+  document.addEventListener('pointerdown', (e) => {
+    const b = e.target.closest('.btn, button');
+    if (!b || isInline(b)) return;
+    anim(b, [{ scale: 1 }, { scale: 0.96 }, { scale: 1 }], { duration: 260 });
+  }, { passive: true });
+
+  /* =====================================================================
+     Add to cart: count bump, dot flies to the cart, toast
+     ===================================================================== */
+  const count = $('#cart-count');
+  const cartLink = count && count.closest('a');
+  let lastAdd = null; // where the shopper last clicked inside shop / events / event dialog
+
+  document.addEventListener('click', (e) => {
+    const b = e.target.closest('button, .btn, [role="button"]');
+    if (b && b.closest('#product-grid, #upcoming-events-list, #event-dialog')) {
+      lastAdd = { x: e.clientX, y: e.clientY, t: performance.now(), el: b };
+    }
+  }, true);
+
+  const flyToCart = (from) => {
+    if (reduceMotion || !cartLink) return;
+    const to = (isInline(count) ? cartLink : count).getBoundingClientRect();
+    if (!to.width) return;
+    const dot = document.createElement('div');
+    dot.className = 'fx-fly';
+    document.body.append(dot);
+    const x1 = from.x, y1 = from.y;
+    const x2 = to.left + to.width / 2, y2 = to.top + to.height / 2;
+    const mx = (x1 + x2) / 2, my = Math.min(y1, y2) - 80; // arc upwards
+    const a = dot.animate([
+      { transform: `translate(${x1}px, ${y1}px) scale(1)`, opacity: 1 },
+      { transform: `translate(${mx}px, ${my}px) scale(1.15)`, opacity: 1, offset: 0.5 },
+      { transform: `translate(${x2}px, ${y2}px) scale(0.4)`, opacity: 0.6 },
+    ], { duration: 700, easing: 'cubic-bezier(0.5, 0, 0.3, 1)' });
+    a.onfinish = () => dot.remove();
+    return a;
+  };
+
+  const bumpCount = () => {
+    if (!count) return;
+    if (!isInline(count)) restart(count, 'fx-bump');
+    else anim(count, [{ color: accent() }, { color: accent(), offset: 0.6 }, {}], { duration: 900 });
+    if (cartLink && !isInline(cartLink)) anim(cartLink, [{ scale: 1 }, { scale: 1.08 }, { scale: 1 }], { duration: 450, easing: SPRING });
+  };
+
+  if (count) {
+    let prev = parseInt(count.textContent, 10) || 0;
+    new MutationObserver(() => {
+      const now = parseInt(count.textContent, 10) || 0;
+      if (now === prev) return;
+      const added = now > prev;
+      prev = now;
+      if (added) {
+        const recent = lastAdd && performance.now() - lastAdd.t < 2000;
+        const fly = recent ? flyToCart(lastAdd) : null;
+        if (fly) fly.addEventListener('finish', bumpCount); else bumpCount();
+        if (recent) anim(lastAdd.el, [{ scale: 1 }, { scale: 1.06 }, { scale: 1 }], { duration: 400, easing: SPRING });
+        toast(recent ? 'Added to your order' : 'Order updated', 'ok', 2200);
+        lastAdd = null;
+      } else {
+        bumpCount();
+        toast(now === 0 ? 'Your order is empty' : 'Removed from your order', 'info', 2000);
+      }
+    }).observe(count, { childList: true, characterData: true, subtree: true });
+  }
+
+  /* =====================================================================
+     Cart rows: new or changed lines pop in, totals flash
+     ===================================================================== */
+  const cartPage = $('#cart-page');
+  if (cartPage) {
+    const rowsOf = () => {
+      // A cart line is an <li>/<tr>, or an element whose class ends in item / row / line
+      // (e.g. "cart-item", but not "cart-items" or "item-name"). Keep the outermost ones.
+      const isRow = (el) => /^(li|tr)$/i.test(el.tagName) ||
+        Array.from(el.classList).some((c) => /(^|[-_])(item|row|line)$/i.test(c));
+      const marked = $$('*', cartPage).filter(isRow).filter((el) => {
+        for (let p = el.parentElement; p && p !== cartPage; p = p.parentElement) if (isRow(p)) return false;
+        return true;
+      });
+      return marked.length ? marked : Array.from(cartPage.children);
+    };
+    const totalsOf = () => $$('[class*="total"], [id*="total"]', cartPage);
+    const keyOf = (el) => el.textContent.replace(/\s+/g, ' ').trim();
+    let rowKeys = new Set(rowsOf().map(keyOf));
+    let totalKeys = totalsOf().map(keyOf).join('|');
+    let queued = false;
+
+    new MutationObserver(() => {
+      if (queued) return;
+      queued = true;
+      requestAnimationFrame(() => {
+        queued = false;
+        const rows = rowsOf();
+        const keys = new Set(rows.map(keyOf));
+        rows.forEach((r) => { if (!rowKeys.has(keyOf(r))) restart(r, 'fx-pop-in'); });
+        rowKeys = keys;
+
+        const tk = totalsOf().map(keyOf).join('|');
+        if (tk !== totalKeys) {
+          totalsOf().forEach((t) => anim(t, [{ color: accent() }, { color: accent(), offset: 0.5 }, {}], { duration: 1000 }));
+        }
+        totalKeys = tk;
+      });
+    }).observe(cartPage, { childList: true, subtree: true, characterData: true });
+  }
+
+  /* =====================================================================
+     Forms: shake fields the browser says are missing or wrong
+     ===================================================================== */
+  let shookAt = 0;
+  document.addEventListener('invalid', (e) => {
+    const f = e.target;
+    if (!(f instanceof HTMLElement)) return;
+    if (performance.now() - shookAt < 300) return; // only the first bad field per try
+    shookAt = performance.now();
+    restart(f, 'fx-shake');
+  }, true);
+
+  /* =====================================================================
+     Payment result: watch the checkout area for messages
+     ===================================================================== */
+  const checkout = $('#checkout');
+  const RX = {
+    ok: /(payment (was )?(received|successful|confirmed|complete)|paid successfully|receipt (number|no\.?|code))/i,
+    bad: /(payment (failed|was cancelled|was canceled|declined)|failed|cancell?ed|insufficient|timed? ?out|did not go through)/i,
+  };
+  let lastResult = 0;
+
+  const confetti = () => {
+    if (reduceMotion) return;
+    const c = document.createElement('canvas');
+    c.className = 'fx-confetti';
+    c.setAttribute('aria-hidden', 'true');
+    const dpr = Math.min(devicePixelRatio || 1, 2);
+    c.width = innerWidth * dpr; c.height = innerHeight * dpr;
+    document.body.append(c);
+    const ctx = c.getContext('2d');
+    ctx.scale(dpr, dpr);
+    const colors = [accent(), '#16a34a', '#facc15', '#3b82f6', '#ec4899'];
+    const bits = Array.from({ length: 140 }, () => ({
+      x: innerWidth / 2 + (Math.random() - 0.5) * 160, y: innerHeight * 0.45,
+      vx: (Math.random() - 0.5) * 14, vy: -Math.random() * 13 - 4,
+      r: Math.random() * Math.PI, vr: (Math.random() - 0.5) * 0.3,
+      w: 6 + Math.random() * 6, h: 4 + Math.random() * 4, c: colors[Math.floor(Math.random() * colors.length)],
+    }));
+    const start = performance.now();
+    const frame = (now) => {
+      const t = now - start;
+      ctx.clearRect(0, 0, innerWidth, innerHeight);
+      bits.forEach((b) => {
+        b.vy += 0.35; b.vx *= 0.99; b.x += b.vx; b.y += b.vy; b.r += b.vr;
+        ctx.save(); ctx.translate(b.x, b.y); ctx.rotate(b.r);
+        ctx.globalAlpha = Math.max(0, 1 - t / 2600);
+        ctx.fillStyle = b.c; ctx.fillRect(-b.w / 2, -b.h / 2, b.w, b.h);
+        ctx.restore();
+      });
+      if (t < 2600) requestAnimationFrame(frame); else c.remove();
+    };
+    requestAnimationFrame(frame);
+  };
+
+  if (checkout) {
+    new MutationObserver((muts) => {
+      if (performance.now() - lastResult < 4000) return;
+      for (const m of muts) {
+        if (cartPage && cartPage.contains(m.target)) continue; // cart lines are not payment messages
+        const nodes = m.type === 'characterData' ? [m.target] : Array.from(m.addedNodes);
+        for (const n of nodes) {
+          const text = (n.textContent || '').trim();
+          if (!text) continue;
+          const el = n.nodeType === 1 ? n : n.parentElement;
+          if (RX.ok.test(text)) {
+            lastResult = performance.now();
+            confetti();
+            if (el && !isInline(el)) restart(el, 'fx-pop-in');
+            return;
+          }
+          if (RX.bad.test(text)) {
+            lastResult = performance.now();
+            if (el && !isInline(el)) restart(el, 'fx-shake');
+            return;
+          }
+        }
+      }
+    }).observe(checkout, { childList: true, subtree: true, characterData: true });
+
+    // A small "sending" pulse on the pay button when the form is submitted
+    const form = $('#checkout-form');
+    if (form) form.addEventListener('submit', () => {
+      const b = $('button[type="submit"]', form);
+      if (b && !isInline(b)) anim(b, [{ scale: 1 }, { scale: 0.95 }, { scale: 1.03 }, { scale: 1 }], { duration: 500, easing: SPRING });
+    });
+  }
+
+  /* =====================================================================
+     Event dialog, AI chat messages, floating WhatsApp
+     ===================================================================== */
+  const dialog = $('#event-dialog');
+  if (dialog) dialog.classList.add('fx-dialog');
+
+  const aiMessages = $('#ai-messages');
+  if (aiMessages) {
+    new MutationObserver((muts) => muts.forEach((m) => m.addedNodes.forEach((n) => {
+      if (n.nodeType === 1 && !isInline(n)) restart(n, 'fx-pop-in');
+    }))).observe(aiMessages, { childList: true });
+  }
+
+  const fab = $('#whatsapp-float');
+  if (fab && !reduceMotion && !isInline(fab)) {
+    const nudge = () => { if (!document.hidden) restart(fab, 'fx-nudge'); };
+    setTimeout(nudge, 4000);
+    setInterval(nudge, 14000);
+  }
+})();

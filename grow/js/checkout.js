@@ -85,7 +85,7 @@ function renderCheckoutSummary() {
                     <div>
 
                         <strong>
-                            ${item.name}
+                            ${checkoutEscape(item.name)}
                         </strong>
 
                         <p>
@@ -177,6 +177,11 @@ function getCustomerDetails() {
    PAYMENT STATUS UI
 ========================= */
 
+/* Show text as text: anything typed or returned by the server can't turn into page code. */
+function checkoutEscape(value) {
+    return String(value ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+}
+
 function showPaymentStatus(
     type,
     title,
@@ -230,7 +235,7 @@ function showPaymentStatus(
                     M-Pesa Receipt:
                 </strong>
 
-                ${receipt}
+                ${checkoutEscape(receipt)}
 
             </p>
 
@@ -246,11 +251,11 @@ function showPaymentStatus(
         <div class="payment-status-content">
 
             <h3>
-                ${title}
+                ${checkoutEscape(title)}
             </h3>
 
             <p>
-                ${message}
+                ${checkoutEscape(message)}
             </p>
 
             ${receiptHTML}
@@ -263,6 +268,58 @@ function showPaymentStatus(
         behavior: "smooth",
         block: "center"
     });
+
+}
+
+
+/* =========================
+   TICKET LINK
+   When the Worker returns a ticketUrl for a paid order that
+   holds event tickets, show a "View your ticket" button under
+   the payment message. Orders without tickets (shop, stall)
+   get no ticketUrl, so nothing is shown.
+========================= */
+
+function showTicketLink(ticketUrl) {
+
+    if (!ticketUrl) {
+        return;
+    }
+
+    const content =
+        document.querySelector(
+            "#payment-status .payment-status-content"
+        );
+
+    if (!content) {
+        return;
+    }
+
+    const wrapper =
+        document.createElement("p");
+
+    wrapper.className =
+        "payment-ticket";
+
+    const link =
+        document.createElement("a");
+
+    link.href = ticketUrl;
+    link.target = "_blank";
+    link.rel = "noopener";
+    link.className = "btn add-to-cart";
+    link.textContent = "View your ticket";
+
+    const note =
+        document.createElement("small");
+
+    note.textContent =
+        " We've also emailed you this link. Keep it to show at the entrance.";
+
+    wrapper.appendChild(link);
+    wrapper.appendChild(note);
+
+    content.appendChild(wrapper);
 
 }
 
@@ -366,6 +423,12 @@ async function checkPaymentStatus(
                 receipt
             );
 
+            showTicketLink(
+                result.ticketUrl ||
+                result.order?.ticketUrl ||
+                null
+            );
+
             if (submitButton) {
 
                 submitButton.disabled = true;
@@ -383,7 +446,7 @@ async function checkPaymentStatus(
             try {
 
                 localStorage.removeItem(
-                    "priorityfixa_cart"
+                    CART_STORAGE_KEY
                 );
 
             } catch (storageError) {
@@ -644,6 +707,57 @@ async function handleCheckoutSubmit(event) {
 
         const order =
             orderResult.order;
+
+
+        /* =========================
+           PRICES CHANGED?
+           The Worker prices every order. If its total is
+           different from what the customer saw, update the
+           cart and ask them to check before paying.
+        ========================= */
+
+        if (
+            Math.round(Number(order.total)) !==
+            Math.round(total)
+        ) {
+
+            const fresh = getCart();
+
+            fresh.forEach(line => {
+
+                const priced =
+                    (order.items || []).find(
+                        item => item.id === line.id
+                    );
+
+                if (priced) {
+                    line.price = priced.price;
+                }
+
+            });
+
+            saveCart(fresh);
+
+            renderCheckoutSummary();
+
+            showPaymentStatus(
+                "error",
+                "Prices have changed",
+                "Some prices were updated. Please check your total and press the button again."
+            );
+
+            if (submitButton) {
+
+                submitButton.disabled = false;
+
+                submitButton.textContent =
+                    "Continue to payment";
+
+            }
+
+            return;
+
+        }
 
 
         console.log(

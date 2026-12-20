@@ -603,3 +603,620 @@ h1, h2, p, figure { margin: 0; }
     .ticket-form { grid-template-columns: 1fr; }
     .cart-row { grid-template-columns: 1fr auto; }
 }
+
+/* =========================================================
+   Modern app look (bold type, pill buttons, soft rounded cards,
+   bright fills). Only colours, shapes and spacing change here;
+   the layout and everything the scripts use stay the same.
+   ========================================================= */
+
+:root {
+    --bg: #ffffff;
+    --surface: #f2f3f5;       /* light grey panels */
+    --ink: #0d0f12;
+    --muted: #5f6670;
+    --line: #e4e6ea;
+    --accent: #2f5bea;        /* bright blue */
+    --accent-dark: #2448c4;
+    --yellow: #ffe27a;
+    --mint: #c3f1d2;
+    --lilac: #e6dcfb;
+    --orange-chip: #ffb36b;
+    --radius: 18px;
+    --radius-sm: 12px;
+}
+
+body { letter-spacing: -0.005em; }
+
+/* Headings: big and bold */
+.hero h1 { font-weight: 700; letter-spacing: -0.035em; }
+.onepage-section h2 { font-size: 28px; font-weight: 700; letter-spacing: -0.025em; }
+.event-body h3, .product-body h3 { font-weight: 700; letter-spacing: -0.01em; }
+
+/* Buttons: pills. Primary is black, like "Pay invoice". */
+.btn { border-radius: 999px; padding: 10px 20px; font-weight: 600; }
+.add-to-cart, .btn-primary { background: var(--ink); border-color: var(--ink); color: #fff; }
+.add-to-cart:hover, .btn-primary:hover { background: #2a2e35; border-color: #2a2e35; }
+.btn-secondary { background: var(--surface); border-color: var(--surface); color: var(--ink); }
+.btn-secondary:hover { background: #e6e8eb; border-color: #e6e8eb; }
+
+/* Header: clean white, pill links */
+.site-header { border-bottom: 0; background: rgba(255, 255, 255, 0.92); backdrop-filter: saturate(1.4) blur(8px); }
+.brand { font-weight: 700; }
+.main-nav a:not(.btn) { padding: 6px 10px; border: 0; border-radius: 999px; }
+.main-nav a:not(.btn):hover { background: var(--surface); color: var(--ink); }
+.main-nav { gap: 4px; }
+.main-nav .btn { margin-left: 6px; }
+#cart-count {
+    display: inline-grid;
+    place-items: center;
+    min-width: 20px;
+    height: 20px;
+    padding: 0 6px;
+    border-radius: 999px;
+    background: var(--accent);
+    color: #fff;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+/* Hero: the photo sits in a big rounded blue card */
+.hero-media {
+    padding: 8px;
+    border-radius: 26px;
+    background: var(--accent);
+}
+.hero-media img { border-radius: 20px; }
+
+/* Sections: grey panels alternate with white */
+.onepage-section-alt { background: var(--surface); }
+
+/* Topic chips and social links as pills */
+.topic-list span { padding: 6px 14px; border: 0; background: var(--lilac); font-weight: 500; }
+.social-row a { padding: 6px 14px; border: 0; border-radius: 999px; background: var(--surface); font-size: 14px; }
+.social-row a:hover { background: #e6e8eb; }
+
+/* Product and event cards: soft, rounded, no hard borders */
+.product-card, .event-card {
+    border: 0;
+    border-radius: var(--radius);
+    background: var(--bg);
+    box-shadow: 0 1px 2px rgba(13, 15, 18, 0.04), 0 6px 20px rgba(13, 15, 18, 0.05);
+    transition: transform 150ms, box-shadow 150ms;
+}
+.product-card:hover, .event-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 2px 4px rgba(13, 15, 18, 0.05), 0 12px 28px rgba(13, 15, 18, 0.09);
+}
+.product-image, .event-image { border-radius: var(--radius) var(--radius) 0 0; }
+.onepage-section:not(.onepage-section-alt) .product-card,
+.onepage-section:not(.onepage-section-alt) .event-card { background: var(--surface); box-shadow: none; }
+
+/* Coloured chips, like "Due in 2 days" */
+.product-type, .event-date-badge {
+    padding: 3px 10px;
+    border-radius: 999px;
+    background: var(--yellow);
+    color: var(--ink);
+    font-size: 12px;
+    font-weight: 600;
+}
+.event-card.is-past .event-date-badge { background: #e6e8eb; color: var(--muted); }
+.product-price, .event-price { font-size: 20px; font-weight: 700; letter-spacing: -0.02em; }
+.event-seats.low { color: #b4570a; font-weight: 600; }
+
+/* Your order: rounded rows, totals in a mint tile like "Total due" */
+.cart-row { border: 0; border-radius: var(--radius-sm); background: var(--bg); padding: 12px 14px; }
+.qty-btn { width: 32px; height: 32px; border: 0; border-radius: 50%; background: var(--surface); font-weight: 700; }
+.qty-btn:hover { background: #e6e8eb; }
+.cart-row-subtotal { font-weight: 700; }
+.cart-total {
+    align-items: center;
+    margin: 10px 0 16px;
+    padding: 16px 18px;
+    border: 0;
+    border-radius: var(--radius);
+    background: var(--mint);
+    font-size: 20px;
+    font-weight: 700;
+}
+
+.checkout-details {
+    max-width: 640px;
+    padding: 20px;
+    border-radius: var(--radius);
+    background: var(--bg);
+}
+.checkout-details h3 { font-size: 22px; font-weight: 700; letter-spacing: -0.02em; }
+#checkout-form .add-to-cart { width: 100%; min-height: 52px; font-size: 16px; }
+
+/* Form fields: soft grey, rounded */
+.form-group input, .form-group textarea, .form-group select, .ai-form input {
+    border: 1px solid transparent;
+    border-radius: var(--radius-sm);
+    background: var(--surface);
+}
+.form-group input:focus, .form-group textarea:focus, .form-group select:focus, .ai-form input:focus {
+    background: var(--bg);
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(47, 91, 234, 0.15);
+}
+.onepage-section-alt .form-group input, .onepage-section-alt .form-group textarea, .onepage-section-alt .form-group select {
+    background: var(--bg);
+}
+.checkout-details .form-group input, .checkout-details .form-group textarea { background: var(--surface); }
+
+/* Payment messages: yellow while waiting, mint when paid */
+.payment-status { border: 0; border-radius: var(--radius); padding: 16px 18px; }
+.payment-status.pending { background: var(--yellow); color: var(--ink); }
+.payment-status.success { background: var(--mint); color: #0f3d22; }
+.payment-status.error { background: #ffd9d2; color: #7d2f26; }
+.payment-ticket { margin-top: 10px !important; }
+
+/* How payments work: three bright tiles */
+.trust-list > div { padding: 18px; border-radius: var(--radius); }
+.trust-list > div:nth-child(1) { background: #dfe7ff; }
+.trust-list > div:nth-child(2) { background: var(--yellow); }
+.trust-list > div:nth-child(3) { background: var(--mint); }
+.trust-list p { color: #2b3038; }
+
+/* Gallery, map, FAQ, assistant */
+.gallery-item img { border-radius: var(--radius); }
+.map-embed { border: 0; border-radius: var(--radius); }
+.faq details { margin-bottom: 8px; padding: 14px 18px; border: 0; border-radius: var(--radius-sm); background: var(--bg); }
+.faq summary { font-weight: 600; }
+.ai-chat { border: 0; border-radius: var(--radius); }
+.ai-messages { border: 0; border-radius: var(--radius-sm); }
+.ai-message { border-radius: 16px; }
+.ai-user { background: var(--accent); }
+
+/* Event dialog and ticket choices */
+.event-dialog { border: 0; border-radius: 24px; }
+.ticket-option { border-radius: var(--radius-sm); }
+.ticket-option.is-selected { border-color: var(--accent); background: #eef2ff; }
+
+/* Footer */
+.site-footer { border-top: 0; background: var(--ink); color: rgba(255, 255, 255, 0.65); }
+.site-footer p:first-child { color: #fff; font-weight: 700; }
+.site-footer a { color: #fff; text-decoration: underline; }
+
+/* Secondary buttons on grey cards turn white so they stay visible */
+.onepage-section:not(.onepage-section-alt) .event-card .btn-secondary,
+.onepage-section:not(.onepage-section-alt) .product-card .btn-secondary { background: var(--bg); border-color: var(--bg); }
+.onepage-section:not(.onepage-section-alt) .event-card .btn-secondary:hover,
+.onepage-section:not(.onepage-section-alt) .product-card .btn-secondary:hover { border-color: var(--ink); }
+.privacy-note a { text-decoration: underline; }
+
+@media (max-width: 760px) {
+    .onepage-section h2 { font-size: 24px; }
+    .hero-media { padding: 8px; border-radius: 22px; }
+    .checkout-details { padding: 16px; }
+    .trust-list > div { padding: 14px 16px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .product-card, .event-card { transition: none; }
+    .product-card:hover, .event-card:hover { transform: none; }
+}
+
+/* Events page extras: ticket picker, event page and questions */
+.event-detail h1 { font-size: 34px; font-weight: 700; letter-spacing: -0.03em; }
+.ticket-form { border: 0; border-radius: 22px; box-shadow: 0 8px 28px rgba(13, 15, 18, 0.08); }
+.ticket-option { border-radius: 16px; }
+.ticket-option.is-selected { border-color: #2f5bea; background: #eef2fe; }
+.ticket-main input { accent-color: #2f5bea; }
+.faq { display: grid; gap: 10px; }
+.faq details { padding: 16px 20px; border: 0; border-radius: 18px; background: #f2f3f5; }
+.faq details[open] { background: #ffe27a; }
+.faq summary { font-weight: 600; }
+.faq details p { color: #2b3038; }
+
+/* =========================================================
+   Cart and checkout: steps bar, icon rows, bold total cards
+   ========================================================= */
+
+.checkout-steps {
+    display: flex;
+    gap: 8px;
+    margin: 0 0 18px;
+    padding: 0;
+    list-style: none;
+    counter-reset: none;
+}
+.checkout-steps li {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 14px 6px 6px;
+    border-radius: 999px;
+    background: #f2f3f5;
+    color: #5f6670;
+    font-size: 14px;
+    font-weight: 600;
+}
+.checkout-steps li span {
+    display: grid;
+    place-items: center;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: #fff;
+    font-size: 12px;
+}
+.checkout-steps li.is-current { background: #0d0f12; color: #fff; }
+.checkout-steps li.is-current span { background: #ffe27a; color: #0d0f12; }
+.checkout-steps li.is-done { background: #c3f1d2; color: #0f3d22; }
+.checkout-steps li.is-done span { background: #0f3d22; color: #fff; font-size: 0; }
+.checkout-steps li.is-done span::before { content: "\2713"; font-size: 12px; }
+/* Once the M-Pesa prompt is sent, "Pay" lights up */
+body:has(.payment-status) .checkout-steps .step-details { background: #c3f1d2; color: #0f3d22; }
+body:has(.payment-status) .checkout-steps .step-pay { background: #0d0f12; color: #fff; }
+body:has(.payment-status) .checkout-steps .step-pay span { background: #ffe27a; color: #0d0f12; }
+body:has(.payment-status.success) .checkout-steps .step-pay { background: #c3f1d2; color: #0f3d22; }
+
+.page-header h1 { font-size: 34px; font-weight: 700; letter-spacing: -0.03em; }
+
+/* Cart page */
+.section .cart-page { max-width: 760px; }
+.cart-page .cart-rows { gap: 10px; }
+.cart-page .cart-row {
+    grid-template-columns: 44px 1fr auto auto auto;
+    padding: 14px 16px;
+    border-radius: 18px;
+    background: #fff;
+    box-shadow: 0 6px 22px rgba(13, 15, 18, 0.07);
+}
+.cart-row::before,
+.checkout-item::before {
+    content: "\1F39F";
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 14px;
+    background: #e6dcfb;
+    font-size: 20px;
+}
+.cart-row:nth-child(3n+2)::before, .checkout-item:nth-child(3n+2)::before { background: #ffe27a; }
+.cart-row:nth-child(3n+3)::before, .checkout-item:nth-child(3n+3)::before { background: #c3f1d2; }
+.cart-row-info strong { font-size: 16px; }
+.cart-row-remove { padding: 6px 12px; border-radius: 999px; background: #fdecea; font-weight: 600; }
+.cart-row-remove:hover { background: #fbd9d4; }
+
+/* The total: big blue "balance" card */
+.cart-page .cart-total {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+    margin: 16px 0;
+    padding: 24px;
+    border-radius: 22px;
+    background: #2f5bea;
+    color: #fff;
+}
+.cart-page .cart-total span { font-size: 14px; font-weight: 500; opacity: 0.85; }
+.cart-page .cart-total strong { font-size: 38px; letter-spacing: -0.03em; }
+.cart-checkout-btn { width: 100%; min-height: 52px; justify-content: center; font-size: 16px; }
+
+.empty-cart {
+    padding: 28px;
+    border-radius: 22px;
+    background: #ffe27a;
+}
+.empty-cart h2 { font-size: 22px; font-weight: 700; }
+.empty-cart p { color: #2b3038; }
+
+/* Secure payment badge */
+.secure-badge {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    max-width: 760px;
+    margin-top: 16px;
+    padding: 16px 18px;
+    border-radius: 18px;
+    background: #c3f1d2;
+    color: #0f3d22;
+}
+.secure-icon {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    background: #fff;
+    font-size: 18px;
+}
+.secure-badge strong { display: block; font-size: 15px; }
+.secure-badge small { font-size: 13px; }
+
+/* Checkout page */
+.checkout-grid { gap: 20px; }
+.checkout-grid .checkout-details {
+    max-width: none;
+    padding: 24px;
+    border-radius: 22px;
+    box-shadow: 0 8px 28px rgba(13, 15, 18, 0.08);
+}
+.checkout-details h2, .checkout-summary h2 { font-size: 20px; font-weight: 700; letter-spacing: -0.02em; }
+.pay-note {
+    margin: 12px 0 0;
+    padding: 12px 14px;
+    border-radius: 14px;
+    background: #f2f3f5;
+    font-size: 13px;
+    color: #2b3038;
+}
+
+/* Order summary: the yellow "invoice" card */
+.checkout-summary {
+    padding: 22px;
+    border: 0;
+    border-radius: 22px;
+    background: #ffe27a;
+    position: sticky;
+    top: 16px;
+}
+.checkout-summary .checkout-item {
+    display: grid;
+    grid-template-columns: 44px 1fr auto;
+    align-items: center;
+    gap: 12px;
+    padding: 12px;
+    margin-bottom: 8px;
+    border: 0;
+    border-radius: 16px;
+    background: rgba(255, 255, 255, 0.7);
+}
+.checkout-summary .checkout-item::before { background: #fff; }
+.checkout-item p { color: #5f6670; }
+.checkout-summary .checkout-total {
+    flex-direction: column;
+    gap: 2px;
+    margin-top: 12px;
+    padding: 16px 18px;
+    border-radius: 16px;
+    background: #c3f1d2;
+    color: #0f3d22;
+}
+.checkout-summary .checkout-total span { font-size: 13px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; }
+.checkout-summary .checkout-total strong { font-size: 30px; letter-spacing: -0.03em; }
+.checkout-summary .empty-cart { padding: 0; background: none; }
+
+@media (max-width: 760px) {
+    .checkout-steps li { padding-right: 10px; font-size: 13px; }
+    .page-header h1 { font-size: 28px; }
+    .cart-page .cart-row { grid-template-columns: 44px 1fr auto; row-gap: 10px; }
+    .cart-page .cart-row-subtotal { grid-column: 2; }
+    .cart-page .cart-row-remove { grid-column: 3; justify-self: end; }
+    .checkout-grid { grid-template-columns: 1fr; }
+    .checkout-summary { position: static; order: -1; }
+    .cart-page .cart-total strong { font-size: 32px; }
+}
+
+/* Sample notice under the header */
+.demo-banner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 12px;
+    padding: 10px var(--gutter);
+    background: var(--surface);
+    border-bottom: 1px solid var(--line);
+    font-size: 14px;
+    color: var(--muted);
+}
+.demo-banner p { margin: 0; }
+.demo-badge {
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: var(--ink);
+    color: #fff;
+    font-size: 12px;
+    font-weight: 500;
+}
+
+/* =========================================================
+   Next event spotlight
+   A dark, full-width panel for the soonest upcoming event,
+   with a live countdown. Drawn by renderNextEvent() in js/events.js.
+   ========================================================= */
+.next-event-section { padding: 12px var(--gutter) 40px; }
+.next-event-section[hidden] { display: none; }
+
+.next-event-card {
+    position: relative;
+    display: grid;
+    grid-template-columns: 1fr 1.15fr;
+    overflow: hidden;
+    border-radius: 28px;
+    background: var(--ink);
+    color: #fff;
+    box-shadow: 0 24px 60px -20px rgba(47, 91, 234, 0.55);
+    isolation: isolate;
+}
+
+/* Soft blue glow behind the text side */
+.next-event-card::before {
+    content: "";
+    position: absolute;
+    inset: -40% -20% auto auto;
+    width: 70%;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(47, 91, 234, 0.55), transparent 65%);
+    z-index: -1;
+    pointer-events: none;
+}
+
+.next-event-media { position: relative; display: block; min-height: 100%; }
+.next-event-media img {
+    width: 100%;
+    height: 100%;
+    min-height: 320px;
+    object-fit: cover;
+}
+
+.next-event-flag {
+    position: absolute;
+    top: 18px;
+    left: 18px;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 16px;
+    border-radius: 999px;
+    background: var(--yellow);
+    color: var(--ink);
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25);
+}
+
+.next-event-pulse {
+    position: relative;
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: #e5383b;
+    flex: none;
+}
+.next-event-pulse::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    background: #e5383b;
+    animation: next-event-ping 1.6s cubic-bezier(0, 0, 0.2, 1) infinite;
+}
+@keyframes next-event-ping {
+    75%, 100% { transform: scale(2.6); opacity: 0; }
+}
+
+.next-event-body {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 32px 34px;
+}
+
+.next-event-when {
+    align-self: flex-start;
+    padding: 4px 12px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.1);
+    color: var(--yellow);
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.next-event-title {
+    margin: 0;
+    font-size: clamp(26px, 3.4vw, 36px);
+    font-weight: 700;
+    line-height: 1.1;
+    letter-spacing: -0.03em;
+}
+.next-event-title a:hover { color: var(--yellow); }
+
+.next-event-desc { color: rgba(255, 255, 255, 0.72); max-width: 48ch; }
+
+.next-event-facts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 18px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-size: 14px;
+    color: rgba(255, 255, 255, 0.88);
+}
+
+.next-event-countdown {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+    margin-top: 4px;
+}
+.next-event-countdown > div {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 10px 4px;
+    border-radius: 14px;
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+}
+.next-event-countdown strong {
+    font-size: clamp(24px, 3vw, 32px);
+    font-weight: 700;
+    line-height: 1.1;
+    font-variant-numeric: tabular-nums;
+}
+.next-event-countdown span {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: rgba(255, 255, 255, 0.6);
+}
+.next-event-live {
+    grid-column: 1 / -1;
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 16px;
+    border-radius: 14px;
+    background: rgba(229, 56, 59, 0.18);
+    font-weight: 700;
+}
+
+.next-event-seats p { margin-top: 6px; font-size: 13px; color: rgba(255, 255, 255, 0.75); }
+.next-event-seats.is-low p, .next-event-seats.is-full p { color: var(--orange-chip); font-weight: 600; }
+.next-event-bar {
+    height: 8px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.12);
+    overflow: hidden;
+}
+.next-event-bar span {
+    display: block;
+    height: 100%;
+    border-radius: inherit;
+    background: linear-gradient(90deg, var(--accent), var(--mint));
+}
+.next-event-seats.is-low .next-event-bar span,
+.next-event-seats.is-full .next-event-bar span { background: linear-gradient(90deg, var(--orange-chip), #e5383b); }
+
+.next-event-cta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px 18px;
+    margin-top: 6px;
+}
+.next-event-btn {
+    min-height: 52px;
+    padding: 12px 26px;
+    background: var(--yellow);
+    border-color: var(--yellow);
+    color: var(--ink);
+    font-size: 16px;
+}
+.next-event-btn:hover { background: #fff; border-color: #fff; }
+.next-event-price { font-size: 22px; font-weight: 700; letter-spacing: -0.02em; }
+
+@media (max-width: 760px) {
+    .next-event-section { padding: 4px 12px 28px; }
+    .next-event-card { grid-template-columns: 1fr; border-radius: 22px; }
+    .next-event-media img { min-height: 0; aspect-ratio: 16 / 9; }
+    .next-event-body { padding: 22px 20px 24px; }
+    .next-event-countdown { gap: 6px; }
+    .next-event-btn { flex: 1 1 100%; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .next-event-pulse::after { animation: none; }
+}

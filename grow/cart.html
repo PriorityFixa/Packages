@@ -3,18 +3,23 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Your cart | Amani Wanjiru</title>
+    <title>Your cart | Events and Tickets </title>
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="css/style.css">
+    <!-- Motion add-on: animations only, no layout changes -->
+    <link rel="stylesheet" href="css/effects.css">
 
     <script src="config/business.js"></script>
     <script src="config/branding.js"></script>
     <script src="js/cart.js"></script>
     <script src="js/site.js"></script>
     <script src="js/whatsapp.js"></script>
+    <script src="js/catalogue.js"></script>
+    <!-- Motion add-on (runs after the page is read; only watches and animates) -->
+    <script src="js/effects.js" defer></script>
 </head>
 <body>
 
@@ -32,10 +37,23 @@
 
     <main>
         <section class="page-header">
+            <ol class="checkout-steps" aria-label="Order steps">
+                <li class="step-cart is-current" aria-current="step"><span>1</span>Cart</li>
+                <li class="step-details"><span>2</span>Details</li>
+                <li class="step-pay"><span>3</span>Pay</li>
+            </ol>
             <h1>Your cart</h1>
+            <p>Check your tickets, then continue to your details.</p>
         </section>
         <section class="section">
             <div id="cart-page" class="cart-page"></div>
+            <div class="secure-badge">
+                <span class="secure-icon" aria-hidden="true">&#128274;</span>
+                <div>
+                    <strong>Secure M-Pesa payment</strong>
+                    <small>You confirm with your own PIN on your phone. Money goes straight to the organiser.</small>
+                </div>
+            </div>
         </section>
     </main>
 

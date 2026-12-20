@@ -4,16 +4,19 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>PriorityFixa - Registration &amp; payment automation</title>
-    <meta name="description" content="PriorityFixa automates registration and M-Pesa or Paystack payment for speakers, coaches, events, schools and churches. Built in Nairobi, Kenya.">
-    <link rel="stylesheet" href="style1.css">
+    <meta name="description" content="PriorityFixa automates registration and M-Pesa or Paystack payment for speakers, coaches, events, schools, churches and small shops. Built in Nairobi, Kenya.">
+    <link rel="stylesheet" href="css/style.css">
+    <!-- Motion add-on: animations only, no layout changes -->
+    <link rel="stylesheet" href="css/effects.css">
+    <script>document.documentElement.classList.add('fx-js');</script>
 </head>
 <body>
 
     <a href="#industries" class="skip-link">Skip to options</a>
 
     <header class="site-header">
-        <a href="#top" class="brand">
-            <span id="business-name">PriorityFixa</span>
+        <a href="#top" class="brand" aria-label="PriorityFixa, home">
+            <img src="logo-small.png" alt="PriorityFixa" width="111" height="36">
         </a>
         <a href="https://wa.me/254739685458" class="header-link" target="_blank" rel="noopener">WhatsApp us</a>
     </header>
@@ -26,7 +29,8 @@
 
             <!-- EDIT: replace descriptions with your own wording. -->
             <div class="package-list">
-                <a href="starter/index.html" class="package">
+                <a href="starter/index.html" class="package package-featured">
+                    <b class="badge">Start here</b>
                     <small>Sell your time and expertise</small>
                     <strong>Speakers, coaches &amp; trainers</strong>
                     <span>One page for your events, sessions, courses, downloads and booking deposits, all paid by M-Pesa.</span>
@@ -43,6 +47,12 @@
                     <strong>Schools &amp; churches</strong>
                     <span>Fees and giving matched to the right student or fund, with part payments and reports for the bursar or treasurer.</span>
                     <em>Automates: fee balances, part payments, receipts, reports</em>
+                </a>
+                <a href="stall/index.html" class="package">
+                    <small>Sell from a stall or shop</small>
+                    <strong>Stalls &amp; small shops</strong>
+                    <span>A simple online shop for your stall: customers pick what they need, pay by M-Pesa, and you see every order in one place.</span>
+                    <em>Automates: orders, M-Pesa payment, sales records</em>
                 </a>
             </div>
 
@@ -76,5 +86,7 @@
         <p>Registration &amp; payment automation · Nairobi, Kenya</p>
     </footer>
 
+    <!-- Motion add-on -->
+    <script src="js/effects.js" defer></script>
 </body>
 </html>

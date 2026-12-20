@@ -3,13 +3,15 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Events and tickets | Amani Wanjiru</title>
+    <title>Events and tickets</title>
     <meta name="description" content="Upcoming events and trainings by Amani Wanjiru in Nairobi. Choose a ticket and pay by M-Pesa.">
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="css/style.css">
+    <!-- Motion add-on: animations only, no layout changes -->
+    <link rel="stylesheet" href="css/effects.css">
 
     <script src="config/business.js"></script>
     <script src="config/branding.js"></script>
@@ -17,6 +19,9 @@
     <script src="js/events.js"></script>
     <script src="js/site.js"></script>
     <script src="js/whatsapp.js"></script>
+    <script src="js/catalogue.js"></script>
+    <!-- Motion add-on (runs after the page is read; only watches and animates) -->
+    <script src="js/effects.js" defer></script>
 </head>
 <body>
 
@@ -32,6 +37,11 @@
         </nav>
     </header>
 
+    <div class="demo-banner">
+        <span class="demo-badge">Sample</span>
+        <p>A made-up organiser, connected to M-Pesa in test mode. No real money moves, and the events are not real.</p>
+    </div>
+
     <main>
 
         <section class="hero">
@@ -42,14 +52,17 @@
                     as the payment goes through.
                 </p>
                 <div class="hero-actions">
-                    <a href="#upcoming" class="btn add-to-cart">See upcoming events</a>
+                    <a href="#next-event" class="btn add-to-cart">See the next event</a>
                     <a href="#past" class="btn btn-secondary">Past events</a>
                 </div>
             </div>
             <div class="hero-media">
-                <img src="https://picsum.photos/seed/heroamani/800/1000" alt="Speaker on stage at a conference">
+                <img src="https://images.pexels.com/photos/29708260/pexels-photo-29708260.jpeg?auto=compress&cs=tinysrgb&w=800&h=1000&fit=crop" alt="Speaker on stage at a conference">
             </div>
         </section>
+
+        <!-- Next event spotlight: filled in by js/events.js with the soonest upcoming event -->
+        <section class="next-event-section" id="next-event" aria-label="Next event" hidden></section>
 
         <section class="onepage-section onepage-section-alt" id="upcoming">
             <h2>Upcoming events</h2>
@@ -140,6 +153,7 @@
     <footer class="site-footer">
         <p><span id="footer-business-name">Amani Wanjiru</span></p>
         <p>Speaking, coaching &amp; workshops · Nairobi, Kenya</p>
+        <p><a href="privacy.html">Privacy</a></p>
     </footer>
 
     <a href="https://wa.me/254739685458" class="whatsapp-float" aria-label="Chat on WhatsApp" title="Chat on WhatsApp">💬</a>
