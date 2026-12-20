@@ -27,13 +27,13 @@ test("shop: browse, cart, pay, callback confirmed by Safaricom, receipt", async 
         assert.match(r.text, /Total: KES 30/);
 
         r = last(await h.say("menu"));
-        assert.match(r.text, /3 item\(s\) in your cart/);
+        assert.match(r.text, /\*3 item\(s\)\* in your cart/);
         assert.deepEqual(r.ids, ["SHOP", "EVENTS", "CART"]);
 
         r = last(await h.say({ id: "CHECKOUT" }));
-        assert.match(r.text, /Pay with M-Pesa number 0712345678\?/);
+        assert.match(r.text, /Pay with M-Pesa number \*0712345678\*\?/);
         r = last(await h.say({ id: "PAY" }));
-        assert.match(r.text, /We sent an M-Pesa prompt to 0712345678 for KES 30/);
+        assert.match(r.text, /We sent an M-Pesa prompt to \*0712345678\* for \*KES 30\*/);
 
         const push = h.pushes[0];
         assert.equal(push.Amount, 10 * 3);
@@ -92,7 +92,7 @@ test("event: ticket types, attendee, other number, cancelled, retry, paid via sc
         r = last(await h.say("12345"));
         assert.match(r.text, /doesn't look like a Safaricom number/);
         r = last(await h.say("0110 123 456"));
-        assert.match(r.text, /prompt to 0110123456/);
+        assert.match(r.text, /prompt to \*0110123456\*/);
         assert.equal(h.pushes[0].PartyA, "254110123456");
 
         // Seats are held while paying (30 - 22 - 2 = 6)
@@ -100,11 +100,11 @@ test("event: ticket types, attendee, other number, cancelled, retry, paid via sc
         assert.match(msgs[0].text, /VIP: KES 10 \(6 left\)/);
 
         let cb = await h.callback("ws_CO_1", 1032);
-        assert.match(cb.msgs[0].text, /did not go through.\nYou cancelled the M-Pesa prompt/);
+        assert.match(cb.msgs[0].text, /did not go through.\n\nYou cancelled the M-Pesa prompt/);
         const ref = h.orders()[0].ref;
 
         r = last(await h.say({ id: `RETRY:${ref}` }));
-        assert.match(r.text, /Pay with M-Pesa number 0712345678/);
+        assert.match(r.text, /Pay with M-Pesa number \*0712345678\*/);
         await h.say({ id: "PAY" });
 
         // No callback arrives; the minute check asks Safaricom and finishes the order.
