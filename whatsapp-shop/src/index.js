@@ -25,7 +25,7 @@ function setup(env, ctx, origin) {
         wa: createWhatsApp(env),
         mpesa: createMpesa(env, callbackUrl),
         businessName: env.BUSINESS_NAME || "WhatsApp Shop",
-        defer: (p) => ctx.waitUntil(p.catch(e => console.error("Deferred error:", e)))
+        defer: (p) => ctx.waitUntil(p.catch(e => console.error("Deferred error: " + (e && e.message ? e.message : String(e)))))
     });
 }
 
@@ -69,7 +69,7 @@ export default {
                             if (msg.id && !(await db.firstTime(msg.id))) continue;
                             await bot.handleMessage(msg);
                         } catch (e) {
-                            console.error("Message error:", e);
+                            console.error("Message error: " + (e && e.message ? e.message : String(e)));
                         }
                     }
                 })());
@@ -85,7 +85,7 @@ export default {
                 const result = parseCallback(await request.json().catch(() => null));
                 if (result) {
                     const bot = setup(env, ctx, origin);
-                    ctx.waitUntil(bot.handleCallback(result).catch(e => console.error("Callback error:", e)));
+                    ctx.waitUntil(bot.handleCallback(result).catch(e => console.error("Callback error: " + (e && e.message ? e.message : String(e)))));
                 }
                 return accepted;
             }
@@ -101,7 +101,7 @@ export default {
 
             return json({ error: "Not found." }, 404);
         } catch (e) {
-            console.error("Unhandled error:", e);
+            console.error("Unhandled error: " + (e && e.message ? e.message : String(e)));
             return json({ error: "Something went wrong." }, 500);
         }
     },
