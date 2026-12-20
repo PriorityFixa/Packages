@@ -33,6 +33,20 @@ export function createWhatsApp(env, log = console.log) {
             }
         }),
 
+        // Product cards from the WhatsApp catalogue (catalogId), up to 30 items.
+        productList: (to, headerText, text, catalogId, sectionTitle, retailerIds) => send(to, {
+            type: "interactive",
+            interactive: {
+                type: "product_list",
+                header: { type: "text", text: cut(headerText, 60) },
+                body: { text: cut(text, 1024) },
+                action: {
+                    catalog_id: catalogId,
+                    sections: [{ title: cut(sectionTitle, 24), product_items: retailerIds.slice(0, 30).map(id => ({ product_retailer_id: id })) }]
+                }
+            }
+        }),
+
         list: (to, text, buttonLabel, sectionTitle, rows) => send(to, {
             type: "interactive",
             interactive: {
@@ -88,6 +102,12 @@ export function parseIncoming(body) {
                     msg.replyId = r.id || "";
                     msg.text = r.title || "";
                 } else if (m.type === "button") msg.text = (m.button && m.button.text) || "";
+                else if (m.type === "order") {
+                    // Sent when the customer taps "Place order" on a cart built from the WhatsApp catalogue.
+                    msg.order = ((m.order && m.order.product_items) || []).map(i => ({
+                        id: String(i.product_retailer_id || ""), qty: Number(i.quantity) || 0
+                    }));
+                }
                 out.push(msg);
             }
         }

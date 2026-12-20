@@ -26,6 +26,7 @@ function setup(env, ctx, origin) {
         mpesa: createMpesa(env, callbackUrl),
         businessName: env.BUSINESS_NAME || "WhatsApp Shop",
         publicUrl: origin,
+        catalogId: env.WHATSAPP_CATALOG_ID || "",
         defer: (p) => ctx.waitUntil(p.catch(e => console.error("Deferred error: " + (e && e.message ? e.message : String(e)))))
     });
 }

@@ -203,6 +203,22 @@ test("status check: 'still under processing' (4999) keeps the order pending", as
     } finally { h.restore(); }
 });
 
+test("WhatsApp catalogue: product cards, order uses our prices", async () => {
+    const h = harness({ WHATSAPP_CATALOG_ID: "cat1" });
+    try {
+        let r = last(await h.say({ id: "SHOP" }));
+        assert.equal(r.catalogId, "cat1");
+        assert.ok(r.ids.includes("prod-workbook-pdf"));
+        r = last(await h.say({ order: [["prod-workbook-pdf", 2], ["prod-book-signed", 1], ["unknown", 5]] }));
+        assert.match(r.text, /Order summary/);
+        assert.match(r.text, /2 × Speaking workbook \(PDF\)/);
+        assert.match(r.text, /Total: KES 30/);
+        r = last(await h.say({ id: "PAY" }));
+        assert.match(r.text, /We sent an M-Pesa prompt/);
+        assert.equal(h.pushes[0].Amount, 30);
+    } finally { h.restore(); }
+});
+
 test("mock mode pays by itself", async () => {
     const h = harness({ MPESA_MOCK: "true" });
     try {

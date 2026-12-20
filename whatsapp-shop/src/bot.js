@@ -73,7 +73,7 @@ export function createBot({ db, wa, mpesa, businessName = "our shop", publicUrl 
                 await db.saveSession(paid.user, s);
             }
             await wa.text(paid.user, receiptText(paid));
-            await wa.buttons(paid.user, "Anything else?", [
+            await wa.buttons(paid.user, "😊 Anything else we can help with?", [
                 { id: "SHOP", title: "Shop items" },
                 { id: "EVENTS", title: "Events" },
                 { id: "DONE", title: "No, I'm done" }
@@ -81,7 +81,7 @@ export function createBot({ db, wa, mpesa, businessName = "our shop", publicUrl 
         } else {
             if (!(await db.markFailed(order.ref, resultDesc))) return;
             const why = FAILURE_TEXT[resultCode] || resultDesc || "The payment did not go through.";
-            await wa.buttons(order.user, `❌ Payment for order ${order.ref} did not go through.\n${why}`, [
+            await wa.buttons(order.user, `❌ Payment for order ${order.ref} did not go through.\n\n${why}`, [
                 { id: `RETRY:${order.ref}`, title: "Try again" },
                 { id: "MENU", title: "Main menu" }
             ]);
@@ -169,11 +169,11 @@ export function createBot({ db, wa, mpesa, businessName = "our shop", publicUrl 
     /* ---------- screens ---------- */
 
     async function mainMenu(from, s) {
-        const hello = s.name ? `Hi ${s.name.split(" ")[0]}! ` : "Hi! ";
+        const hello = s.name ? `👋 Hi ${s.name.split(" ")[0]}! ` : "👋 Hi! ";
         const count = s.cart.reduce((n, l) => n + l.qty, 0);
-        const cartNote = count ? `\n\n🛒 You have ${count} item(s) in your cart.` : "";
+        const cartNote = count ? `\n\n🛒 You have *${count} item(s)* in your cart.` : "";
         return wa.buttons(from,
-            `${hello}Welcome to ${businessName}. Buy items or register for events here, and pay with M-Pesa.${cartNote}\n\nWhat would you like to do?`,
+            `${hello}Welcome to ${businessName}.\n\n🛍️ Buy items\n🎟️ Register for events\n📲 Pay safely with M-Pesa${cartNote}\n\n*What would you like to do?*`,
             [
                 { id: "SHOP", title: "🛍️ Shop items" },
                 { id: "EVENTS", title: "🎟️ Events" },
@@ -187,7 +187,7 @@ export function createBot({ db, wa, mpesa, businessName = "our shop", publicUrl 
         if (!slice.length) return wa.text(from, "No items are on sale right now.");
         const rows = slice.map(p => ({ id: `PROD:${p.id}`, title: p.name, description: `${money(p.price)} · ${p.description || ""}` }));
         if ((page + 1) * PAGE_SIZE < all.length) rows.push({ id: `SHOP:${page + 1}`, title: "More items ➡️" });
-        return wa.list(from, "Pick an item to add to your cart.", "View items", "Items", rows);
+        return wa.list(from, "🛍️ *Our items*\n\nTap *View items* and pick one to add to your cart.", "View items", "Items", rows);
     }
 
     async function askProductQty(from, s, productId) {
@@ -195,7 +195,7 @@ export function createBot({ db, wa, mpesa, businessName = "our shop", publicUrl 
         if (!p) return wa.text(from, "That item is no longer available.");
         s.step = "await_qty";
         s.pending = { kind: "product", productId };
-        return wa.buttons(from, `*${p.name}*\n${p.description || ""}\nPrice: ${money(p.price)}\n\nHow many? Tap below or type a number.`,
+        return wa.buttons(from, `*${p.name}*\n${p.description ? "_" + p.description + "_\n" : ""}\n💰 Price: *${money(p.price)}*\n\nHow many would you like? Tap below or type a number.`,
             [1, 2, 3].map(n => ({ id: `QTY:${n}`, title: String(n) })), picture(p.image || catalog.logo));
     }
 
@@ -217,7 +217,7 @@ export function createBot({ db, wa, mpesa, businessName = "our shop", publicUrl 
             const price = from_ === 0 && Math.max(...prices) === 0 ? "Free" : (tickets.length > 1 ? "from " : "") + money(from_);
             rows.push({ id: `EVT:${e.id}`, title: e.title, description: `${niceDate(e.date)} · ${open ? price : "SOLD OUT"}` });
         }
-        return wa.list(from, "Pick an event to see details and register.", "View events", "Events", rows);
+        return wa.list(from, "🎟️ *Upcoming events*\n\nTap *View events* to see details and register.", "View events", "Events", rows);
     }
 
     async function showEvent(from, eventId) {
@@ -232,7 +232,7 @@ export function createBot({ db, wa, mpesa, businessName = "our shop", publicUrl 
             if (left > 0) open.push(t);
         }
         const pic = picture(e.image || catalog.logo);
-        const text = `*${e.title}*\n📅 ${niceDate(e.date)}${e.time ? ", " + e.time : ""}\n📍 ${e.venue}\n${e.description || ""}\n\n${lines.join("\n")}`;
+        const text = `*${e.title}*\n\n📅 ${niceDate(e.date)}${e.time ? ", " + e.time : ""}\n📍 ${e.venue}${e.description ? "\n\n_" + e.description + "_" : ""}\n\n🎫 *Tickets*\n${lines.join("\n")}`;
         if (!open.length) {
             return wa.buttons(from, text, [{ id: "EVENTS", title: "Other events" }, { id: "MENU", title: "Main menu" }], pic);
         }
@@ -243,7 +243,7 @@ export function createBot({ db, wa, mpesa, businessName = "our shop", publicUrl 
             ], pic);
         }
         if (pic) await wa.image(from, pic, text); else await wa.text(from, text);
-        return wa.list(from, "Choose your ticket type.", "Choose ticket", "Tickets",
+        return wa.list(from, "🎫 Choose your ticket type.", "Choose ticket", "Tickets",
             open.map(t => ({ id: `TKT:${e.id}|${t.id}`, title: t.name, description: t.price ? money(t.price) : "Free" })));
     }
 
@@ -284,7 +284,7 @@ export function createBot({ db, wa, mpesa, businessName = "our shop", publicUrl 
         }
         s.pending = { ...p, qty };
         s.step = "await_name";
-        return wa.text(from, "What name should we put on the registration? Type the full name.");
+        return wa.text(from, "✍️ What name should we put on the registration? Type the full name.");
     }
 
     async function gotAttendee(from, s, attendee) {
@@ -325,13 +325,13 @@ export function createBot({ db, wa, mpesa, businessName = "our shop", publicUrl 
         const c = s.checkout;
         c.phone = normalizePhone(from);
         s.pending = null;
-        const head = `*Order summary*\n${c.summary}\n\n*Total: ${money(c.total)}*`;
+        const head = `🧾 *Order summary*\n\n${c.summary}\n\n💰 *Total: ${money(c.total)}*`;
         if (!c.phone) {
             s.step = "await_phone";
-            return wa.text(from, `${head}\n\nType the M-Pesa number to pay with, e.g. 0712345678`);
+            return wa.text(from, `${head}\n\n📱 Type the M-Pesa number to pay with, e.g. 0712345678`);
         }
         s.step = "confirm_pay";
-        return wa.buttons(from, `${head}\n\nPay with M-Pesa number ${showPhone(c.phone)}?`, [
+        return wa.buttons(from, `${head}\n\n📱 Pay with M-Pesa number *${showPhone(c.phone)}*?`, [
             { id: "PAY", title: "✅ Pay now" },
             { id: "OTHERNUM", title: "Use other number" },
             { id: "CANCEL", title: "Cancel" }
@@ -383,7 +383,7 @@ export function createBot({ db, wa, mpesa, businessName = "our shop", publicUrl 
         }
 
         return wa.buttons(from,
-            `📲 We sent an M-Pesa prompt to ${showPhone(phone)} for ${money(order.total)}.\n\nEnter your M-Pesa PIN on your phone to pay. We'll confirm here as soon as it goes through.\n\nOrder ref: ${order.ref}`,
+            `📲 We sent an M-Pesa prompt to *${showPhone(phone)}* for *${money(order.total)}*.\n\n🔐 Enter your M-Pesa PIN on your phone to pay. We'll confirm here as soon as it goes through.\n\nOrder ref: ${order.ref}`,
             [{ id: `STATUS:${order.ref}`, title: "Check payment" }]);
     }
 
@@ -396,7 +396,7 @@ export function createBot({ db, wa, mpesa, businessName = "our shop", publicUrl 
                 await settle(order, { resultCode: q.resultCode, resultDesc: q.resultDesc, receipt: order.receipt || undefined });
                 return; // settle already told the customer
             }
-            return wa.buttons(from, `Still waiting for M-Pesa to confirm order ${order.ref}. Enter your PIN if you see the prompt.`, [
+            return wa.buttons(from, `⏳ Still waiting for M-Pesa to confirm order ${order.ref}. Enter your PIN if you see the prompt.`, [
                 { id: `STATUS:${order.ref}`, title: "Check again" },
                 { id: `RETRY:${order.ref}`, title: "Send prompt again" }
             ]);
@@ -441,11 +441,11 @@ export function createBot({ db, wa, mpesa, businessName = "our shop", publicUrl 
         const isEvent = o.kind === "event";
         const e = isEvent ? catalog.events.find(x => x.id === o.eventId) : null;
         const head = isEvent ? "🎟️ *You are registered!*" : "✅ *Payment received, thank you!*";
-        let text = `${head}\n\n${o.summary}`;
-        if (o.total > 0) text += `\nPaid: ${money(o.paidAmount ?? o.total)}`;
-        if (o.receipt) text += `\nM-Pesa receipt: ${o.receipt}`;
-        text += `\nOrder ref: ${o.ref}`;
-        if (e) text += `\n\n📅 ${niceDate(e.date)}${e.time ? ", " + e.time : ""}\n📍 ${e.venue}\nShow this ticket code at the entrance: *${o.ref}*`;
+        let text = `${head}\n\n${o.summary}\n`;
+        if (o.total > 0) text += `\n💰 Paid: *${money(o.paidAmount ?? o.total)}*`;
+        if (o.receipt) text += `\n🧾 M-Pesa receipt: ${o.receipt}`;
+        text += `\n🔖 Order ref: ${o.ref}`;
+        if (e) text += `\n\n📅 ${niceDate(e.date)}${e.time ? ", " + e.time : ""}\n📍 ${e.venue}\n\n🎟️ Show this ticket code at the entrance: *${o.ref}*`;
         return text;
     }
 
@@ -459,7 +459,7 @@ export function createBot({ db, wa, mpesa, businessName = "our shop", publicUrl 
     function cartText(cart) {
         const items = cartItems(cart);
         const total = items.reduce((n, i) => n + i.price * i.qty, 0);
-        return `🛒 *Your cart*\n${items.map(i => `${i.qty} × ${i.name} = ${money(i.price * i.qty)}`).join("\n")}\n*Total: ${money(total)}*`;
+        return `🛒 *Your cart*\n\n${items.map(i => `▪️ ${i.qty} × ${i.name}: ${money(i.price * i.qty)}`).join("\n")}\n\n💰 *Total: ${money(total)}*`;
     }
 
     // Leaves the current step. The cart stays until it is paid for or emptied.
