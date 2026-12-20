@@ -77,7 +77,8 @@ export function createMpesa(env, callbackUrl) {
                     BusinessShortCode: env.MPESA_SHORTCODE, Password: password(ts), Timestamp: ts,
                     CheckoutRequestID: checkoutRequestId
                 });
-                if (ok && j.ResultCode !== undefined) {
+                // 4999 = "The transaction is still under processing": not finished yet.
+                if (ok && j.ResultCode !== undefined && Number(j.ResultCode) !== 4999) {
                     return { done: true, resultCode: Number(j.ResultCode), resultDesc: j.ResultDesc };
                 }
                 return { done: false, error: j.errorMessage || "not ready" };

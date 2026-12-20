@@ -184,6 +184,21 @@ test("security: signatures, verify token, callback key, admin, duplicates", asyn
     } finally { h.restore(); }
 });
 
+test("status check: 'still under processing' (4999) keeps the order pending", async () => {
+    const h = harness();
+    try {
+        await h.say({ id: "PROD:prod-workbook-pdf" }); await h.say("1"); await h.say({ id: "CHECKOUT" }); await h.say({ id: "PAY" });
+        const ref = h.orders()[0].ref;
+        h.queryAnswers["ws_CO_1"] = { ResultCode: "4999", ResultDesc: "The transaction is still under processing" };
+        const r = last(await h.say({ id: `STATUS:${ref}` }));
+        assert.match(r.text, /Still waiting/);
+        assert.equal(h.orders()[0].status, "PENDING");
+        h.queryAnswers["ws_CO_1"] = { ResultCode: "0", ResultDesc: "ok" };
+        const msgs = await h.say({ id: `STATUS:${ref}` });
+        assert.match(msgs[0].text, /Payment received/);
+    } finally { h.restore(); }
+});
+
 test("mock mode pays by itself", async () => {
     const h = harness({ MPESA_MOCK: "true" });
     try {
