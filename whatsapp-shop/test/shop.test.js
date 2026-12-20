@@ -205,3 +205,12 @@ test("helpers", () => {
     assert.equal(parseIncoming({ entry: [{ changes: [{ value: { messages: [{ id: "a", from: "1", type: "interactive",
         interactive: { type: "list_reply", list_reply: { id: "PROD:x", title: "X" } } }] } }] }] })[0].replyId, "PROD:x");
 });
+
+test("privacy page", async () => {
+    const h = harness();
+    try {
+        const res = await h.call(new Request("https://x/privacy"));
+        assert.equal(res.status, 200);
+        assert.match(await res.text(), /Test Shop WhatsApp Shop: privacy policy/);
+    } finally { h.restore(); }
+});

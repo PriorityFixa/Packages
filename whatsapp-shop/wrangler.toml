@@ -2,6 +2,12 @@
 name = "whatsapp-shop"
 main = "src/index.js"
 compatibility_date = "2026-12-01"
+# Keep the public https://whatsapp-shop.<account>.workers.dev address switched on (Meta and Safaricom call it)
+workers_dev = true
+
+# Keep logs so problems can be traced (Observability tab in the dashboard)
+[observability]
+enabled = true
 
 # Ask Safaricom every minute about payments whose callback never arrived.
 [triggers]

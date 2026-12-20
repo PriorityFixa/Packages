@@ -4,6 +4,7 @@
 
    Routes
      GET  /                       health check
+     GET  /privacy                privacy policy (Meta asks for one before the app is published)
      GET  /webhook                Meta checks the webhook (verify token)
      POST /webhook                incoming WhatsApp messages (signature checked)
      POST /mpesa/callback?key=..  Safaricom's payment result (CALLBACK_SECRET checked)
@@ -42,6 +43,10 @@ export default {
         try {
             if (path === "/" && request.method === "GET") {
                 return json({ service: "WhatsApp Shop", status: "online" });
+            }
+
+            if (path === "/privacy" && request.method === "GET") {
+                return privacyPage(env.BUSINESS_NAME || "WhatsApp Shop");
             }
 
             if (path === "/webhook" && request.method === "GET") {
@@ -118,4 +123,26 @@ function csv(orders) {
     return new Response(lines.join("\n"), {
         headers: { "Content-Type": "text/csv", "Content-Disposition": "attachment; filename=whatsapp-shop-orders.csv" }
     });
+}
+
+function privacyPage(name) {
+    const esc = (t) => String(t).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+    const n = esc(name);
+    const html = `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>${n} WhatsApp Shop - Privacy policy</title>
+<style>body{font-family:system-ui,sans-serif;max-width:720px;margin:40px auto;padding:0 20px;line-height:1.6;color:#222}h1{font-size:1.6em}</style></head><body>
+<h1>${n} WhatsApp Shop: privacy policy</h1>
+<p>${n} uses WhatsApp Shop to let you buy items and register for events by chatting with us on WhatsApp and paying with M-Pesa.</p>
+<h2>What we collect</h2>
+<p>Your WhatsApp number and profile name, the messages you send to our WhatsApp Shop, what you order, the attendee names you give for events, the M-Pesa number you pay with, and the M-Pesa receipt number for your payment.</p>
+<h2>Why we use it</h2>
+<p>Only to run your order: to show you menus, take payment through M-Pesa, send your receipt or ticket, and keep a record of sales. We do not sell your information or use it for advertising.</p>
+<h2>Who we share it with</h2>
+<p>Meta (WhatsApp), which carries the messages; Safaricom (M-Pesa), which processes payments; and Cloudflare, which hosts the service and stores the order records.</p>
+<h2>How long we keep it</h2>
+<p>Order records are kept as business and tax records. Chat progress is replaced as you use the shop.</p>
+<h2>Your choices</h2>
+<p>To see or delete your information, send a WhatsApp message to our number saying so, and we will act on it.</p>
+</body></html>`;
+    return new Response(html, { headers: { "Content-Type": "text/html; charset=utf-8" } });
 }
