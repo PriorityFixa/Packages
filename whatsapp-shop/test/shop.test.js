@@ -52,6 +52,8 @@ test("shop: browse, cart, pay, callback confirmed by Safaricom, receipt", async 
         assert.match(cb.msgs[0].text, /Payment received/);
         assert.match(cb.msgs[0].text, /M-Pesa receipt: TLK1234ABC/);
         assert.equal(h.orders()[0].status, "PAID");
+        assert.deepEqual(cb.msgs[1].ids, ["SHOP", "EVENTS", "DONE"]);
+        assert.match(last(await h.say({ id: "DONE" })).text, /Thank you for shopping/);
 
         // Repeats change nothing.
         cb = await h.callback("ws_CO_1", 0, { amount: 30 });

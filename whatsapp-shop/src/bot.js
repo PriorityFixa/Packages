@@ -72,7 +72,7 @@ export function createBot({ db, wa, mpesa, businessName = "our shop", log = cons
             await wa.buttons(paid.user, "Anything else?", [
                 { id: "SHOP", title: "Shop items" },
                 { id: "EVENTS", title: "Events" },
-                { id: "ORDERS", title: "My orders" }
+                { id: "DONE", title: "No, I'm done" }
             ]);
         } else {
             if (!(await db.markFailed(order.ref, resultDesc))) return;
@@ -119,6 +119,7 @@ export function createBot({ db, wa, mpesa, businessName = "our shop", log = cons
             case "SHOP": return showProducts(from, Number(arg || 0));
             case "EVENTS": return showEvents(from);
             case "ORDERS": return showOrders(from);
+            case "DONE": return wa.text(from, `Thank you for shopping with ${businessName}! 🙏 Type *hi* anytime to start again.`);
             case "CART": return showCart(from, s);
             case "CLEAR":
                 s.cart = [];
