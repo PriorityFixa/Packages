@@ -1,7 +1,7 @@
 // Test helpers: an in-memory D1 database, a fixed set of events, and fake WhatsApp / Safaricom servers.
 import { DatabaseSync } from "node:sqlite";
-import { readFileSync } from "node:fs";
 import { createHmac } from "node:crypto";
+import schema from "../src/schema.js";
 import catalog from "../src/events.js";
 import worker from "../src/index.js";
 
@@ -17,7 +17,7 @@ catalog.events = [
 
 export function fakeD1() {
     const db = new DatabaseSync(":memory:");
-    db.exec(readFileSync(new URL("../schema.sql", import.meta.url), "utf8"));
+    for (const sql of schema) db.exec(sql);
     const stmt = (sql, args = []) => ({
         bind: (...a) => stmt(sql, a),
         first: async () => db.prepare(sql).get(...args) ?? null,

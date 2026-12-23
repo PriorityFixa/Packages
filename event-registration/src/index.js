@@ -6,7 +6,7 @@
    Every minute it sends the reminders that are due and checks unanswered payments. */
 
 import { createBot, eventById } from "./bot.js";
-import { createDb } from "./db.js";
+import { createDb, prepareDb } from "./db.js";
 import { createWhatsApp, validSignature, parseIncoming, safeEqual, hmac, graph } from "./whatsapp.js";
 import { createMpesa, parseCallback } from "./mpesa.js";
 import { qrPng } from "./qr.js";
@@ -101,6 +101,7 @@ async function route(request, env, ctx) {
     const path = url.pathname.replace(/\/+$/, "") || "/";
     const get = request.method === "GET", post = request.method === "POST";
     const origin = publicUrl(env, url);
+    await prepareDb(env.DB);
     const db = createDb(env.DB);
     let m;
 
@@ -194,6 +195,7 @@ export default {
         catch (e) { console.error("Error: " + message(e)); return json({ error: "Something went wrong." }, 500); }
     },
     async scheduled(_event, env, ctx) {
+        await prepareDb(env.DB);
         const bot = setup(env, ctx, publicUrl(env));
         await bot.checkPayments().catch(e => console.error("Payment checks failed: " + message(e)));
         await bot.sendReminders().catch(e => console.error("Reminders failed: " + message(e)));

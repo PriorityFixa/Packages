@@ -1,4 +1,6 @@
-/* Everything saved, in Cloudflare D1 (SQLite). Table layout: schema.sql. Times are milliseconds. */
+import schema from "./schema.js";
+
+/* Everything saved, in Cloudflare D1 (SQLite). Table layout: schema.js. Times are milliseconds. */
 
 const ALPHABET = "23456789ABCDEFGHJKLMNPQRSTUVWXYZ";   // 32 letters, without 0/O and 1/I
 const random = (n) => crypto.getRandomValues(new Uint8Array(n));
@@ -12,6 +14,14 @@ function toReg(r) {
         receipt: r.receipt, createdAt: r.created_at, confirmedAt: r.confirmed_at,
         admitted: r.admitted, admittedAt: r.admitted_at, lastIn: r.last_in || 0
     };
+}
+
+const ready = new WeakSet();
+// Creates missing tables, once each time Cloudflare starts a copy of the Worker.
+export async function prepareDb(d1) {
+    if (ready.has(d1)) return;
+    await d1.batch(schema.map(sql => d1.prepare(sql)));
+    ready.add(d1);
 }
 
 export function createDb(d1, now = Date.now) {
@@ -87,13 +97,14 @@ export function createDb(d1, now = Date.now) {
         async claimReminders(eventId, slot, due, limit) {
             const claim = newToken();
             const t = now();
-            await run(
+            const res = await run(
                 "INSERT INTO reminders (code, slot, status, attempts, claim, at) " +
                 "SELECT r.code, ?1, 'SENDING', 1, ?2, ?3 FROM registrations r LEFT JOIN reminders m ON m.code = r.code AND m.slot = ?1 " +
                 "WHERE r.event_id = ?4 AND r.status = 'CONFIRMED' AND r.confirmed_at < ?5 AND r.admitted = 0 " +
                 "AND (m.code IS NULL OR (m.status IN ('FAILED', 'SENDING') AND m.attempts < 3 AND m.at < ?6)) LIMIT ?7 " +
                 "ON CONFLICT(code, slot) DO UPDATE SET status = 'SENDING', attempts = reminders.attempts + 1, claim = excluded.claim, at = excluded.at",
                 slot, claim, t, eventId, due, t - 10 * 60e3, limit);
+            if (!res.meta.changes) return [];
             return (await all("SELECT r.*, s.last_in FROM reminders m JOIN registrations r ON r.code = m.code " +
                 "LEFT JOIN sessions s ON s.user = r.user WHERE m.claim = ?", claim)).map(toReg);
         },

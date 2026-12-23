@@ -7,8 +7,6 @@
   "scripts": {
     "dev": "wrangler dev",
     "deploy": "wrangler deploy",
-    "db:init": "wrangler d1 execute event-registration --remote --file=schema.sql",
-    "db:init:local": "wrangler d1 execute event-registration --local --file=schema.sql",
     "simulate": "node --no-warnings scripts/simulate.js",
     "test": "node --test --no-warnings test/*.test.js"
   },

@@ -164,7 +164,7 @@ scenario("many attendees: sent in batches, each person once", "2026-12-23 10:00"
     }
     setTime("2027-03-17 09:00");
     const runs = [await h.cron(), await h.cron(), await h.cron(), await h.cron()];
-    assert.deepEqual(runs.map(r => r.length), [20, 20, 5, 0]);
+    assert.deepEqual(runs.map(r => r.length), [12, 12, 12, 9]);
     assert.equal(new Set(runs.flat().map(m => m.to)).size, 45);
 });
 
@@ -261,4 +261,9 @@ scenario("a team ticket takes one place but lets in the whole team", "2027-03-18
     const cookie = (await h.login("doorpass")).headers.get("set-cookie").split(";")[0];
     const { res } = await h.call(`/t/${h.rows()[0].token}`, { headers: { cookie } });
     assert.match(await res.text(), /Valid: 5 to let in/);
+});
+
+scenario("an empty new database gets its tables by itself", "2026-12-23 10:00", async (h) => {
+    for (const { name } of h.env.DB.raw.prepare("SELECT name FROM sqlite_master WHERE type = 'table'").all()) h.env.DB.raw.exec(`DROP TABLE ${name}`);
+    assert.equal((await h.say("hi")).length, 1);
 });

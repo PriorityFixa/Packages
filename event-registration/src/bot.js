@@ -8,7 +8,7 @@ const GIVE_UP_MS = 10 * 60e3;          // a payment nobody answered for this lon
 const CHAT_WINDOW_MS = 23.5 * 3600e3;  // WhatsApp allows ordinary messages for 24 hours after the person's last one
 // The free Cloudflare plan allows 50 outside calls per run. These two together stay under it.
 const PAYMENTS_PER_RUN = 4;
-const REMINDERS_PER_RUN = 20;
+const REMINDERS_PER_RUN = 12;
 
 const FAILURE_TEXT = {
     1: "Your M-Pesa balance was not enough.",

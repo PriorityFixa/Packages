@@ -17,7 +17,7 @@ Typing `ticket` shows a person's tickets again.
 
 Edit `src/events.js`, then push to GitHub. Add as many reminder times as you like, for example `reminders: ["14d", "7d", "1d", "3h", "30m"]`. Reminders due between 9 PM and 7 AM are moved: evening ones to 8 PM, early morning ones to 7 AM. If 7 AM would be less than an hour before the event, the time is kept.
 
-Reminders go out at up to 20 a minute, so 200 people take about 10 minutes.
+Reminders go out at up to 12 a minute, so 200 people take about 17 minutes.
 
 ## Before you move 0739685458
 
@@ -31,7 +31,7 @@ You can do every step below with Meta's test number first, and move the real num
 
 ## Set it up (one time)
 
-1. **Database.** In the Cloudflare dashboard create a D1 database called `event-registration`. Paste its ID into `wrangler.toml`. Run each statement in `schema.sql` in the database's Console, one at a time (or run `npm run db:init`).
+1. **Database.** In the Cloudflare dashboard create a D1 database called `event-registration`. Paste its ID into `wrangler.toml`. The tables are created automatically.
 2. **Deploy.** Workers & Pages > Create > import the `PriorityFixa/Packages` repository, with **Root directory** `event-registration`. If the address is not `https://event-registration.priorityfixa.workers.dev`, correct `PUBLIC_URL` in `wrangler.toml`.
 3. **Secrets.** Settings > Variables and Secrets. Always choose the type **Secret**, because plain ones are wiped at each deploy.
 

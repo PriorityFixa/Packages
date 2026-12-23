@@ -15,12 +15,11 @@ enabled = true
 [triggers]
 crons = ["* * * * *"]
 
-# Create it once with:  npx wrangler d1 create event-registration
-# then paste the database_id it prints below.
+# The tables are created automatically (src/schema.js).
 [[d1_databases]]
 binding = "DB"
 database_name = "event-registration"
-database_id = "PASTE-DATABASE-ID-HERE"
+database_id = "f2303605-9766-4feb-8731-5d00480039af"
 
 [vars]
 BUSINESS_NAME = "PriorityFixa"
