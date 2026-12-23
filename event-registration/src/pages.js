@@ -59,7 +59,7 @@ ${!staff && r.status === "CONFIRMED" ? `<img class="qr" src="/qr/${r.token}.png"
 ${staff ? `<a class="btn quiet" href="/staff">Staff page</a>` : `<p class="soft"><a href="/staff?next=/t/${r.token}">Event staff: sign in to check this ticket in</a></p>`}`);
 }
 
-export function staffPage({ role, totals, waLink, setup, note }) {
+export function staffPage({ role, totals, waLink, template, number, note }) {
     const cards = catalog.events.filter(e => e.active !== false).map(e => {
         const t = totals[e.id] || { people: 0, arrived: 0, money: 0, reminded: 0, failed: 0 };
         const times = reminderTimes(e, catalog.reminders).map(r => stamp(r.due)).join("<br>");
@@ -72,8 +72,10 @@ ${role === "admin" ? `${t.failed ? `<p class="err">${t.failed} reminder(s) faile
     return page("Event staff", `<h1>Events</h1>${note ? `<div class="card" role="status"><p>${esc(note)}</p></div>` : ""}
 <section class="card"><h2>Check someone in</h2><p>Scan their QR code with your phone's camera and open the link. If it won't scan, type the ticket code:</p>
 <form method="get" action="/staff/find" class="row"><div style="flex:1 1 200px"><label for="c">Ticket code</label><input id="c" name="code" autocapitalize="characters" autocomplete="off" required></div><button style="align-self:end">Find</button></form></section>
-${cards}${role === "admin" ? `<section class="card"><h2>WhatsApp setup</h2><p>Reminder message: <b>${esc(setup)}</b></p>
-<div class="row"><form method="post" action="/staff/setup/connect"><button class="quiet">Connect the WhatsApp number</button></form>
+${cards}${role === "admin" ? `<section class="card"><h2>WhatsApp setup</h2><p>WhatsApp number: <b>${esc(number.text)}</b></p><p>Reminder message: <b>${esc(template)}</b></p>
+<div class="row">${number.connected
+    ? `<form method="post" action="/staff/setup/disconnect"><button class="quiet">Disconnect the WhatsApp number</button></form>`
+    : `<form method="post" action="/staff/setup/connect"><button class="quiet">Connect the WhatsApp number</button></form>`}
 <form method="post" action="/staff/setup/template"><button class="quiet">Send reminder message to Meta for approval</button></form></div></section>` : ""}
 <form method="post" action="/staff/logout"><button class="quiet">Sign out</button></form>`, { wide: true });
 }

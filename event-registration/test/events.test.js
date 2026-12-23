@@ -226,10 +226,14 @@ scenario("password guessing is limited", "2026-12-23 10:00", async (h) => {
 
 scenario("setup buttons connect only this number and submit the template", "2026-12-23 10:00", async (h) => {
     const cookie = (await h.login("adminpass")).headers.get("set-cookie").split(";")[0];
-    await h.call("/staff/setup/connect", { method: "POST", headers: { cookie } });
+    const post = async (what) => (await h.call("/staff/setup/" + what, { method: "POST", headers: { cookie } })).res.text();
+    assert.match(await (await h.call("/staff", { headers: { cookie } })).res.text(), /\+1 555 0100, not connected yet/);
+    assert.match(await post("connect"), /\+1 555 0100, connected[\s\S]*Disconnect the WhatsApp number/);
     const set = h.graphCalls.find(c => c.url.endsWith("/123"));
     assert.equal(set.body.webhook_configuration.override_callback_uri, SITE + "/webhook");
-    await h.call("/staff/setup/template", { method: "POST", headers: { cookie } });
+    assert.match(await post("disconnect"), /not connected yet/);
+    assert.equal(h.graphCalls.filter(c => c.url.endsWith("/123") && c.body).at(-1).body.webhook_configuration.override_callback_uri, "");
+    await post("template");
     const t = h.graphCalls.find(c => c.body && c.body.category);
     assert.equal(t.body.category, "UTILITY");
     assert.equal(t.body.components[0].example.body_text[0].length, t.body.components[0].text.match(/\{\{\d\}\}/g).length);

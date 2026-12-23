@@ -72,6 +72,21 @@ async function connectNumber(env, origin) {
     return "Connected. Send \"hi\" to the number to try it.";
 }
 
+// Gives the number back to the Meta app's main address, e.g. WhatsApp Shop.
+async function disconnectNumber(env) {
+    await metaCall(env, env.WHATSAPP_PHONE_NUMBER_ID, { method: "POST", body: { webhook_configuration: { override_callback_uri: "" } } });
+    return "Disconnected. Messages to this number now go to the Meta app's main address again.";
+}
+
+async function numberStatus(env, origin) {
+    if (!env.WHATSAPP_PHONE_NUMBER_ID) return { text: "WHATSAPP_PHONE_NUMBER_ID is not set yet" };
+    try {
+        const j = await metaCall(env, `${env.WHATSAPP_PHONE_NUMBER_ID}?fields=display_phone_number,webhook_configuration`);
+        const connected = ((j.webhook_configuration || {}).phone_number || "") === origin + "/webhook";
+        return { connected, text: `${j.display_phone_number}, ${connected ? "connected" : "not connected yet"}` };
+    } catch (e) { return { text: "could not check: " + message(e) }; }
+}
+
 async function submitTemplate(env) {
     const j = await metaCall(env, `${env.WHATSAPP_WABA_ID}/message_templates`, { method: "POST", body: {
         name: env.REMINDER_TEMPLATE || "event_reminder", language: env.REMINDER_TEMPLATE_LANG || "en", category: "UTILITY",
@@ -171,12 +186,16 @@ async function route(request, env, ctx) {
             const r = await db.byCode(code);
             return r ? go(`/t/${r.token}`) : ticketPage(null, role);
         }
-        const home = async (note) => staffPage({ role, note, totals: await db.eventTotals(), waLink: (e) => waLink(env, e),
-            setup: role === "admin" ? await templateStatus(env) : "" });
+        const home = async (note) => {
+            const [totals, template, number] = await Promise.all([db.eventTotals(),
+                role === "admin" ? templateStatus(env) : "", role === "admin" ? numberStatus(env, origin) : null]);
+            return staffPage({ role, note, totals, template, number, waLink: (e) => waLink(env, e) });
+        };
         if (path === "/staff" && get) return home();
         if (role !== "admin") return go("/staff");
-        if (post && (path === "/staff/setup/connect" || path === "/staff/setup/template")) {
-            try { return home(path.endsWith("connect") ? await connectNumber(env, origin) : await submitTemplate(env)); }
+        const action = { "/staff/setup/connect": connectNumber, "/staff/setup/disconnect": disconnectNumber, "/staff/setup/template": submitTemplate }[path];
+        if (post && action) {
+            try { return await home(await action(env, origin)); }
             catch (e) { return home("That did not work: " + message(e)); }
         }
         if ((m = /^\/staff\/events\/([\w-]+?)(\.csv)?$/.exec(path)) && get && eventById(m[1])) {

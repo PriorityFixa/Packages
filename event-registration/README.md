@@ -44,7 +44,7 @@ You can do every step below with Meta's test number first, and move the real num
    | `ADMIN_PASSWORD` | A long password for you: attendees, money, setup |
    | `DOOR_PASSWORD` | A different long password for door staff: check-in only |
 
-4. **Connect.** Open `/staff` on the Worker's address, sign in with `ADMIN_PASSWORD`, and tap **Connect the WhatsApp number**. Only this number's messages come here. Connecting the test number takes it away from WhatsApp Shop until you connect it back.
+4. **Connect.** Open `/staff` on the Worker's address, sign in with `ADMIN_PASSWORD`, and tap **Connect the WhatsApp number**. Only this number's messages come here. Connecting the test number takes it away from WhatsApp Shop until you tap **Disconnect the WhatsApp number**.
 5. **Reminder message.** On the same page tap **Send reminder message to Meta for approval**. WhatsApp only allows an approved message to someone who hasn't written in the last 24 hours. The page shows when it is approved.
 6. **Real payments.** `MPESA_BASE_URL` is the sandbox for now. Change it to `https://api.safaricom.co.ke` together with your live keys.
 

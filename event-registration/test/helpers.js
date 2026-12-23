@@ -45,7 +45,10 @@ export function harness() {
         const url = String(input);
         if (url.startsWith("https://graph.facebook.com/")) {
             const body = init.body ? JSON.parse(init.body) : null;
-            if (!url.endsWith("/123/messages")) { h.graphCalls.push({ url, body }); return Response.json({ success: true, status: "PENDING", data: [] }); }
+            if (!url.endsWith("/123/messages")) { h.graphCalls.push({ url, body }); 
+                if (url.endsWith("/123") && body) h.override = body.webhook_configuration.override_callback_uri;
+                return Response.json({ success: true, status: "PENDING", data: [], display_phone_number: "+1 555 0100",
+                    webhook_configuration: { application: "https://shop.example/webhook", ...(h.override ? { phone_number: h.override } : {}) } }); }
             const fail = h.failSend && h.failSend(body);
             if (fail) return new Response(fail, { status: 400 });
             const i = body.interactive;
