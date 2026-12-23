@@ -45,6 +45,10 @@ export function harness() {
         const url = String(input);
         if (url.startsWith("https://graph.facebook.com/")) {
             const body = init.body ? JSON.parse(init.body) : null;
+            const proof = new URL(url).searchParams.get("appsecret_proof");
+            if (proof && proof !== createHmac("sha256", "appsecret").update("t").digest("hex")) {
+                return Response.json({ error: { message: "Invalid appsecret_proof provided in the API argument" } }, { status: 400 });
+            }
             if (!url.endsWith("/123/messages")) { h.graphCalls.push({ url, body }); 
                 if (url.endsWith("/123") && body) h.override = body.webhook_configuration.override_callback_uri;
                 return Response.json({ success: true, status: "PENDING", data: [], display_phone_number: "+1 555 0100",

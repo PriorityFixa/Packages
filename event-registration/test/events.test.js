@@ -271,3 +271,16 @@ scenario("an empty new database gets its tables by itself", "2026-12-23 10:00", 
     for (const { name } of h.env.DB.raw.prepare("SELECT name FROM sqlite_master WHERE type = 'table'").all()) h.env.DB.raw.exec(`DROP TABLE ${name}`);
     assert.equal((await h.say("hi")).length, 1);
 });
+
+scenario("staff page shows why messages get no answer", "2026-12-23 10:00", async (h) => {
+    const cookie = (await h.login("adminpass")).headers.get("set-cookie").split(";")[0];
+    const staff = async () => (await h.call("/staff", { headers: { cookie } })).res.text();
+    assert.match(await staff(), /App secret: <b>correct<\/b>[\s\S]*Last message received: <b>none yet/);
+    h.env.WHATSAPP_APP_SECRET = "other";
+    await h.say("hi").catch(() => {});
+    assert.match(await staff(), /App secret: <b>WRONG[\s\S]*Last problem[\s\S]*WHATSAPP_APP_SECRET doesn&#39;t match/);
+    h.env.WHATSAPP_APP_SECRET = "appsecret";
+    h.failSend = () => "no such recipient";
+    await h.say("hi");
+    assert.match(await staff(), /Last message received: <b>23 Dec 2026[\s\S]*no such recipient/);
+});

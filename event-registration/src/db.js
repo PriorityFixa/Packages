@@ -138,6 +138,15 @@ export function createDb(d1, now = Date.now) {
         },
         loginFailed: (ip) => run("INSERT INTO login_attempts (ip, at) VALUES (?, ?)", ip, now()),
 
+        // The latest problem with WhatsApp messages, shown on the staff page.
+        noteProblem: (text) => run("INSERT INTO notes (name, text, at) VALUES ('problem', ?, ?) " +
+            "ON CONFLICT(name) DO UPDATE SET text = excluded.text, at = excluded.at", String(text).slice(0, 400), now()),
+        async messageHealth() {
+            const row = await first("SELECT (SELECT MAX(last_in) FROM sessions) AS last_in, " +
+                "(SELECT text FROM notes WHERE name = 'problem') AS problem, (SELECT at FROM notes WHERE name = 'problem') AS problem_at");
+            return { lastIn: row.last_in, problem: row.problem, problemAt: row.problem_at };
+        },
+
         cleanup: () => d1.batch([
             d1.prepare("DELETE FROM seen_messages WHERE at < ?").bind(now() - 3 * 86400e3),
             d1.prepare("DELETE FROM login_attempts WHERE at < ?").bind(now() - 86400e3),

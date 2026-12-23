@@ -50,5 +50,10 @@ export default [
 `CREATE TABLE IF NOT EXISTS login_attempts (
     ip TEXT NOT NULL,
     at INTEGER NOT NULL
+)`,
+`CREATE TABLE IF NOT EXISTS notes (
+    name TEXT PRIMARY KEY,
+    text TEXT NOT NULL,
+    at INTEGER NOT NULL
 )`
 ];

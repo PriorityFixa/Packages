@@ -87,6 +87,15 @@ async function numberStatus(env, origin) {
     } catch (e) { return { text: "could not check: " + message(e) }; }
 }
 
+// Meta refuses a request whose proof was made with the wrong app secret, so this tests the secret itself.
+async function secretStatus(env) {
+    if (!env.WHATSAPP_APP_SECRET) return "not set yet";
+    try {
+        await metaCall(env, `${env.WHATSAPP_PHONE_NUMBER_ID}?fields=id&appsecret_proof=${await hmac(env.WHATSAPP_APP_SECRET, env.WHATSAPP_TOKEN || "")}`);
+        return "correct";
+    } catch (e) { return /appsecret_proof/i.test(message(e)) ? "WRONG. Copy it again from Meta" : "could not check: " + message(e); }
+}
+
 async function submitTemplate(env) {
     const j = await metaCall(env, `${env.WHATSAPP_WABA_ID}/message_templates`, { method: "POST", body: {
         name: env.REMINDER_TEMPLATE || "event_reminder", language: env.REMINDER_TEMPLATE_LANG || "en", category: "UTILITY",
@@ -130,17 +139,22 @@ async function route(request, env, ctx) {
     }
     if (path === "/webhook" && post) {
         const raw = await request.text();
-        if (!(await validSignature(raw, request.headers.get("x-hub-signature-256"), env.WHATSAPP_APP_SECRET))) return new Response("Bad signature", { status: 401 });
+        if (!(await validSignature(raw, request.headers.get("x-hub-signature-256"), env.WHATSAPP_APP_SECRET))) {
+            console.warn("WhatsApp message refused: its signature does not match WHATSAPP_APP_SECRET");
+            await db.noteProblem("A message was refused because WHATSAPP_APP_SECRET doesn't match");
+            return new Response("Bad signature", { status: 401 });
+        }
         ctx.waitUntil((async () => {
             const { messages, failures } = parseIncoming(JSON.parse(raw), env.WHATSAPP_PHONE_NUMBER_ID);
             const bot = setup(env, ctx, origin);
             for (const f of failures) {
                 console.error(`WhatsApp could not deliver ${f.id}: ${f.error}`);
+                await db.noteProblem(`WhatsApp could not deliver a message: ${f.error}`);
                 await bot.handleDeliveryFailure(f).catch(e => console.error("Resending failed: " + message(e)));
             }
             for (const msg of messages) {
                 try { if (!msg.id || await db.firstTime(msg.id)) await bot.handleMessage(msg); }
-                catch (e) { console.error("Message error: " + message(e)); }
+                catch (e) { console.error("Message error: " + message(e)); await db.noteProblem(message(e)); }
             }
         })().catch(e => console.error("Webhook error: " + message(e))));
         return new Response("OK");
@@ -187,9 +201,10 @@ async function route(request, env, ctx) {
             return r ? go(`/t/${r.token}`) : ticketPage(null, role);
         }
         const home = async (note) => {
-            const [totals, template, number] = await Promise.all([db.eventTotals(),
-                role === "admin" ? templateStatus(env) : "", role === "admin" ? numberStatus(env, origin) : null]);
-            return staffPage({ role, note, totals, template, number, waLink: (e) => waLink(env, e) });
+            const [totals, ...checks] = await Promise.all([db.eventTotals(),
+                ...(role === "admin" ? [templateStatus(env), numberStatus(env, origin), secretStatus(env), db.messageHealth()] : [])]);
+            const [template, number, secret, health] = checks;
+            return staffPage({ role, note, totals, template, number, secret, health, waLink: (e) => waLink(env, e) });
         };
         if (path === "/staff" && get) return home();
         if (role !== "admin") return go("/staff");
