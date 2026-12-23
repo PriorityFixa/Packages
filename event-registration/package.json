@@ -1,0 +1,21 @@
+{
+  "name": "event-registration",
+  "version": "1.0.0",
+  "private": true,
+  "description": "WhatsApp event registration: M-Pesa payment, QR tickets, reminders and door check-in. Cloudflare Worker.",
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "db:init": "wrangler d1 execute event-registration --remote --file=schema.sql",
+    "db:init:local": "wrangler d1 execute event-registration --local --file=schema.sql",
+    "simulate": "node --no-warnings scripts/simulate.js",
+    "test": "node --test --no-warnings test/*.test.js"
+  },
+  "dependencies": {
+    "qrcode-generator": "^2.0.4"
+  },
+  "devDependencies": {
+    "wrangler": "^4.177.0"
+  }
+}

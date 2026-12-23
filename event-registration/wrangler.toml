@@ -1,0 +1,45 @@
+# WhatsApp event registration - Cloudflare Worker settings. Setup steps: README.md
+name = "event-registration"
+main = "src/index.js"
+compatibility_date = "2026-12-01"
+workers_dev = true
+
+# Pictures in public/ are served as-is, e.g. public/images/logo.jpg -> /images/logo.jpg
+[assets]
+directory = "./public"
+
+[observability]
+enabled = true
+
+# Every minute: send reminders that are due, and ask Safaricom about unanswered payments.
+[triggers]
+crons = ["* * * * *"]
+
+# Create it once with:  npx wrangler d1 create event-registration
+# then paste the database_id it prints below.
+[[d1_databases]]
+binding = "DB"
+database_name = "event-registration"
+database_id = "PASTE-DATABASE-ID-HERE"
+
+[vars]
+BUSINESS_NAME = "PriorityFixa"
+# This Worker's public address. Tickets and reminders link to it.
+PUBLIC_URL = "https://event-registration.priorityfixa.workers.dev"
+# The WhatsApp number people message, in international form. Used for poster links and QR codes.
+WHATSAPP_NUMBER = "254739685458"
+GRAPH_API_VERSION = "v26.0"
+REMINDER_TEMPLATE = "event_reminder"
+REMINDER_TEMPLATE_LANG = "en"
+# "https://sandbox.safaricom.co.ke" for testing, "https://api.safaricom.co.ke" for real money
+MPESA_BASE_URL = "https://sandbox.safaricom.co.ke"
+# CustomerPayBillOnline (Paybill) or CustomerBuyGoodsOnline (Till; then also set MPESA_PARTY_B to the till number)
+MPESA_TRANSACTION_TYPE = "CustomerPayBillOnline"
+MPESA_PARTY_B = ""
+# "true" fakes every payment as paid after 3 seconds (for trying the chat without M-Pesa)
+MPESA_MOCK = "false"
+
+# Secrets (dashboard: Settings > Variables and Secrets, always type "Secret"):
+#   MPESA_CONSUMER_KEY, MPESA_CONSUMER_SECRET, MPESA_SHORTCODE, MPESA_PASSKEY   (same values as WhatsApp Shop)
+#   CALLBACK_SECRET, ADMIN_PASSWORD, DOOR_PASSWORD
+#   WHATSAPP_TOKEN, WHATSAPP_PHONE_NUMBER_ID, WHATSAPP_WABA_ID, WHATSAPP_VERIFY_TOKEN, WHATSAPP_APP_SECRET
