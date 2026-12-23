@@ -29,6 +29,8 @@ scenario("free event: register from the menu and get a QR ticket", "2026-12-23 1
     assert.equal(h.pushes.length, 0);
     const { res } = await h.call(`/qr/${r.token}.png`);
     assert.equal(res.headers.get("content-type"), "image/png");
+    const png = new Uint8Array(await res.arrayBuffer());
+    assert.deepEqual([png[24], png[25]], [8, 2], "8-bit RGB, the only kind of PNG WhatsApp takes besides RGBA");
 });
 
 scenario("poster link opens the event directly", "2026-12-23 10:00", async (h) => {
