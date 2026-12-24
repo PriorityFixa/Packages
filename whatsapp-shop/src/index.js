@@ -89,8 +89,8 @@ export default {
 
             if (path === "/mpesa/callback" && request.method === "POST") {
                 const accepted = json({ ResultCode: 0, ResultDesc: "Accepted" });
-                if (env.CALLBACK_SECRET && !safeEqual(url.searchParams.get("key") || "", env.CALLBACK_SECRET)) {
-                    console.warn("Callback with wrong key rejected");
+                if (!env.CALLBACK_SECRET || !safeEqual(url.searchParams.get("key") || "", env.CALLBACK_SECRET)) {
+                    console.warn("Callback rejected: wrong key, or CALLBACK_SECRET is not set");
                     return accepted;
                 }
                 const result = parseCallback(await request.json().catch(() => null));
@@ -102,10 +102,16 @@ export default {
             }
 
             if (path === "/admin/orders" && request.method === "GET") {
+                const db = createDb(env.DB);
+                const ip = request.headers.get("cf-connecting-ip") || "unknown";
+                if (await db.tooManyLogins(ip)) return json({ error: "Too many tries. Wait 15 minutes." }, 429);
                 const given = (request.headers.get("authorization") || "").replace(/^Bearer\s+/i, "");
-                if (!env.ADMIN_TOKEN || !safeEqual(given, env.ADMIN_TOKEN)) return json({ error: "Not allowed." }, 401);
+                if (!env.ADMIN_TOKEN || !safeEqual(given, env.ADMIN_TOKEN)) {
+                    await db.loginFailed(ip);
+                    return json({ error: "Not allowed." }, 401);
+                }
                 const status = url.searchParams.get("status") || undefined;
-                const orders = await createDb(env.DB).listOrders(status);
+                const orders = await db.listOrders(status);
                 if (url.searchParams.get("format") === "csv") return csv(orders);
                 return json({ count: orders.length, orders });
             }

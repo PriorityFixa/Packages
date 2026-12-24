@@ -4,6 +4,8 @@ const HOLD_MS = 5 * 60 * 1000;   // seats are held this long while someone is pa
 
 export function createDb(d1) {
     const now = () => new Date().toISOString();
+    // Made here as well as in schema.sql, so databases set up earlier get it too.
+    const loginTable = () => d1.prepare("CREATE TABLE IF NOT EXISTS login_attempts (ip TEXT NOT NULL, at TEXT NOT NULL)").run();
 
     function toOrder(row) {
         if (!row) return null;
@@ -109,9 +111,23 @@ export function createDb(d1) {
             return r.meta.changes === 1;
         },
 
+        // 10 wrong admin tokens in 15 minutes: that address must wait.
+        async tooManyLogins(ip) {
+            await loginTable();
+            const since = new Date(Date.now() - 15 * 60 * 1000).toISOString();
+            const row = await d1.prepare("SELECT COUNT(*) AS n FROM login_attempts WHERE ip = ? AND at > ?").bind(ip, since).first();
+            return Number(row.n) >= 10;
+        },
+
+        async loginFailed(ip) {
+            await d1.prepare("INSERT INTO login_attempts (ip, at) VALUES (?, ?)").bind(ip, now()).run();
+        },
+
         async cleanup() {
             const old = new Date(Date.now() - 3 * 24 * 3600 * 1000).toISOString();
             await d1.prepare("DELETE FROM seen_messages WHERE at < ?").bind(old).run();
+            await loginTable();
+            await d1.prepare("DELETE FROM login_attempts WHERE at < ?").bind(old).run();
         }
     };
 }
