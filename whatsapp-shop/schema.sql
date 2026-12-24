@@ -34,3 +34,9 @@ CREATE TABLE IF NOT EXISTS seen_messages (
     id TEXT PRIMARY KEY,
     at TEXT NOT NULL
 );
+
+-- Wrong admin tokens, so guessing can be stopped.
+CREATE TABLE IF NOT EXISTS login_attempts (
+    ip TEXT NOT NULL,
+    at TEXT NOT NULL
+);

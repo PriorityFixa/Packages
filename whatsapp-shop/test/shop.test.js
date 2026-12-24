@@ -276,3 +276,23 @@ test("privacy page", async () => {
         assert.match(await res.text(), /Test Shop WhatsApp Shop: privacy policy/);
     } finally { h.restore(); }
 });
+
+test("guessing the admin token is limited, on a database made before the limit existed", async () => {
+    const h = harness();
+    h.env.DB.raw.exec("DROP TABLE login_attempts");
+    const ask = (token, ip) => h.call(new Request("https://x/admin/orders", { headers: { authorization: "Bearer " + token, "cf-connecting-ip": ip } }));
+    for (let i = 0; i < 10; i++) assert.equal((await ask("guess" + i, "1.1.1.1")).status, 401);
+    assert.equal((await ask("admintoken", "1.1.1.1")).status, 429);
+    assert.equal((await ask("admintoken", "2.2.2.2")).status, 200);
+});
+
+test("payment messages are refused when CALLBACK_SECRET is not set", async () => {
+    const h = harness({ CALLBACK_SECRET: "" });
+    let touched = false;
+    const prepare = h.env.DB.prepare;
+    h.env.DB.prepare = (sql) => { touched = true; return prepare(sql); };
+    const res = await h.call(new Request("https://x/mpesa/callback", { method: "POST",
+        body: JSON.stringify({ Body: { stkCallback: { CheckoutRequestID: "ws_CO_1", ResultCode: 1032, ResultDesc: "Cancelled" } } }) }));
+    assert.equal(res.status, 200);
+    assert.equal(touched, false);
+});
